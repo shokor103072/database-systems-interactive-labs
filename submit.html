@@ -19,12 +19,12 @@
       <li>Open the submission form below.</li>
       <li>Paste the exported text or upload the PDF/TXT file, depending on your lecturer's instruction.</li>
     </ol>
-    <p><a class="btn secondary" href="index.html">Back to all labs</a><a class="btn" id="openForm" href="#">Open submission form</a></p>
+    <p><a class="btn secondary" href="index.html">Back to all labs</a><a class="btn" id="openForm" href="#">Open Microsoft Form</a></p>
     <div id="formWarning" class="warn"></div>
   </section>
   <section class="card">
     <h2>Recommended form fields for lecturer</h2>
-    <p>Create one Google Form or Microsoft Form with these fields:</p>
+    <p>The linked Microsoft Form should use these fields:</p>
     <ol><li>Student email</li><li>Student name</li><li>Student ID</li><li>Lab group / tutorial time</li><li>Lab number</li><li>GitHub Pages lab URL</li><li>Submission text pasted from Export Answers / Generate Submission</li><li>Upload PDF/TXT/screenshot if required</li><li>Reflection: What was difficult?</li><li>Timestamp (automatic)</li></ol>
     <div class="good"><strong>Teacher tip:</strong> Keep one form for all labs and use the <strong>Lab number</strong> field to filter submissions in the spreadsheet.</div>
   </section>
@@ -36,8 +36,8 @@
   </section>
 </main>
 <script>
-// TEACHER SETUP: replace this with your Google Form, Microsoft Form, or other submission form link.
-const FORM_URL = "PASTE_GOOGLE_FORM_LINK_HERE";
+// TEACHER SETUP: this Microsoft Forms response link opens the class submission form.
+const FORM_URL = "https://forms.office.com/Pages/ResponsePage.aspx?id=43sYhH4D7EGInKFQ_kdkMvuVNKNsz-lPggYZqztxHyRURUZKRDhaSjJaTEExRkwxQkcyTTQ1RTQzWC4u";
 const params = new URLSearchParams(location.search);
 const lab = params.get('lab') || '';
 if (lab) document.getElementById('labLine').textContent = `Submitting result for ${lab}.`;
@@ -49,7 +49,7 @@ if (FORM_URL && !FORM_URL.includes('PASTE_GOOGLE_FORM_LINK_HERE')) {
   warn.style.display = 'none';
 } else {
   btn.onclick = (e) => { e.preventDefault(); alert('The teacher has not inserted the submission form link yet.'); };
-  warn.innerHTML = '<strong>Teacher setup needed:</strong> edit <code>submit.html</code> and replace <code>PASTE_GOOGLE_FORM_LINK_HERE</code> with your real submission form link.';
+  warn.innerHTML = '<strong>Teacher setup needed:</strong> edit <code>submit.html</code> and replace <code>FORM_URL</code> with your real submission form link.';
 }
 </script>
 </body>
