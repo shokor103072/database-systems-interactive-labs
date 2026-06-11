@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab #1 Interactive: Conceptual ER Modeling using ER Diagram</title>
+<style>
+:root{
+  --bg:#f5f7fb; --card:#fff; --ink:#1f2937; --muted:#64748b; --primary:#1e4e79; --primary2:#0e7490;
+  --line:#d8e2ee; --accent:#e7f5fb; --good:#ecfdf3; --bad:#fff1f2; --warn:#fff7ed; --purple:#f5f3ff;
+  --shadow:0 12px 28px rgba(15,23,42,.10);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:Inter,Segoe UI,Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.45}
+header{background:linear-gradient(135deg,#123b5d,#0e7490);color:#fff;padding:30px 16px 38px}
+.wrap{max-width:1240px;margin:0 auto}
+h1{margin:0 0 8px;font-size:30px}
+header p{margin:5px 0;opacity:.95}
+.top{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:18px}
+.pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:8px 12px;font-weight:700;font-size:13px}
+.progressWrap{min-width:280px;flex:1}
+.progressOuter{height:16px;background:rgba(255,255,255,.25);border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.3)}
+.progressInner{height:100%;width:0;background:#bbf7d0;transition:.25s}
+.progressText{font-size:13px;margin-top:5px}
+nav{position:sticky;top:0;z-index:10;background:#ffffffdf;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:8px;overflow-x:auto;padding:10px}
+nav a{text-decoration:none;white-space:nowrap;color:var(--primary);background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-weight:800;font-size:14px}
+nav a:hover{background:var(--accent)}
+main{padding:20px 12px 80px}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin:18px auto;box-shadow:var(--shadow)}
+h2{color:var(--primary);margin:0 0 13px}
+h3{color:#24435c;margin:18px 0 8px}
+h4{margin:12px 0 6px;color:#334155}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:900px){.grid2,.grid3,.grid4{grid-template-columns:1fr}}
+.info,.warn,.success{border-radius:12px;padding:12px 14px;margin:12px 0;border-left:5px solid}
+.info{background:var(--accent);border-color:var(--primary2)}
+.warn{background:var(--warn);border-color:#f59e0b}
+.success{background:var(--good);border-color:#22c55e}
+.mini{background:#fbfdff;border:1px solid var(--line);border-radius:13px;padding:14px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:14px}
+th,td{border:1px solid var(--line);padding:9px;vertical-align:top}
+th{background:#dcecf6;text-align:left;color:#1e3a56}
+code,pre{font-family:var(--mono)}
+pre{background:#0b1220;color:#e8f3ff;padding:14px;border-radius:12px;overflow-x:auto;white-space:pre-wrap;font-size:13px}
+.inline{font-family:var(--mono);background:#eef4f8;padding:2px 5px;border-radius:5px}
+label{display:block;font-weight:800;color:#334155;margin:8px 0 5px}
+input[type=text],textarea,select{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:9px 10px;font-size:14px;background:#fff;font-family:var(--sans)}
+textarea.large{min-height:150px}
+textarea.small{min-height:70px}
+textarea.tiny{min-height:48px}
+button{border:0;border-radius:10px;padding:9px 12px;font-weight:800;cursor:pointer;background:var(--primary);color:#fff}
+button:hover{filter:brightness(.96);transform:translateY(-1px)}
+button.hint{background:#0f766e} button.solution{background:#7c3aed} button.secondary{background:#64748b}
+button.danger{background:#b42318} button.light{background:#e2e8f0;color:#111827}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.exercise{border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0;background:#fff}
+.exerciseTitle{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding-bottom:8px;margin-bottom:10px}
+.tag{display:inline-block;background:#eef4f8;color:#39556d;border-radius:999px;font-size:12px;font-weight:900;padding:4px 8px}
+.hintBox,.solutionBox,.sampleBox{display:none;margin-top:10px;border-radius:10px;padding:12px;border:1px solid var(--line)}
+.hintBox{background:#ecfeff}.solutionBox{background:var(--purple)}.sampleBox{background:#f8fafc}
+.feedback{display:none;margin-top:8px;border-radius:10px;padding:10px 12px}
+.feedback.ok{display:block;background:var(--good);border:1px solid #bbf7d0}
+.feedback.no{display:block;background:var(--bad);border:1px solid #fecaca}
+.checklist label{display:flex;gap:8px;align-items:flex-start;font-weight:500;border-bottom:1px solid #eef2f7;padding:8px 0;margin:0}
+.footer{position:sticky;bottom:0;z-index:20;background:#ffffffee;backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px}
+.footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.muted{color:var(--muted)}
+.symbolGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:900px){.symbolGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.symbolCard{background:#fbfdff;border:1px solid var(--line);border-radius:13px;padding:12px;text-align:center}
+.svgBox{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;overflow:auto}
+.erdCanvas{min-height:250px;background:#f8fafc;border:2px dashed #cbd5e1;border-radius:14px;padding:12px}
+.tokenBank{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.token{background:#e0f2fe;border:1px solid #7dd3fc;color:#0c4a6e;padding:6px 10px;border-radius:999px;font-weight:800;cursor:pointer}
+.token:hover{filter:brightness(.96)}
+.canvasItem{display:inline-block;background:#fff;border:1px solid #94a3b8;border-radius:10px;padding:8px 10px;margin:6px}
+.entityShape{border:2px solid #1e4e79;border-radius:2px;font-weight:900}
+.attrShape{border-radius:999px;border:2px solid #0e7490}
+.relShape{transform:rotate(45deg);width:80px;height:80px;display:inline-flex;align-items:center;justify-content:center;margin:18px}
+.relShape span{transform:rotate(-45deg);font-weight:900}
+.double{box-shadow:0 0 0 3px #fff,0 0 0 5px #1e4e79}
+.under{text-decoration:underline;font-weight:900}
+@media print{
+  nav,.footer,button{display:none!important}
+  section.card{box-shadow:none;page-break-inside:avoid}
+  body{background:white}
+  .hintBox,.solutionBox,.sampleBox{display:block!important}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+  <h1>LAB #1 Interactive Practical: Conceptual Database Modeling using ER Diagram</h1>
+  <p><strong>TEB1143 Database Systems</strong> | Learn by doing: entities, attributes, relationships, cardinality, and complete ERD construction.</p>
+  <p>Students complete each task, check answers, view hints/solutions, build ERD drafts, export answers, and submit the lab work.</p>
+  <div class="top">
+    <div class="progressWrap">
+      <div class="progressOuter"><div class="progressInner" id="progressInner"></div></div>
+      <div class="progressText" id="progressText">Progress: 0%</div>
+    </div>
+    <div class="pill">Auto-save: ON</div>
+    <div class="pill">Chrome / Edge / Firefox</div>
+  </div>
+</div>
+</header>
+
+<nav>
+<div class="wrap">
+  <a href="#student">Student Info</a>
+  <a href="#learn">Learn</a>
+  <a href="#warmup">Symbols</a>
+  <a href="#attr">Attributes</a>
+  <a href="#performer">Performer ERD</a>
+  <a href="#soccer">Soccer ERD</a>
+  <a href="#builder">ERD Builder</a>
+  <a href="#assignment">Assignment</a>
+  <a href="#submit">Submit</a>
+</div>
+</nav>
+
+<main class="wrap">
+<section class="card" id="student">
+  <h2>Student Details</h2>
+  <div class="grid4">
+    <div><label>Student Name</label><input id="studentName" type="text" data-save></div>
+    <div><label>Student ID</label><input id="studentId" type="text" data-save></div>
+    <div><label>Lab Group</label><input id="labGroup" type="text" data-save></div>
+    <div><label>Date</label><input id="labDate" type="text" data-save></div>
+  </div>
+  <div class="info"><strong>Learning outcomes:</strong> describe ERD elements, identify entities and attribute categories, identify connectivity/cardinality, draw ERD symbols, and construct a complete conceptual ER diagram from a written scenario.</div>
+</section>
+
+<section class="card" id="learn">
+  <h2>1. Short Notes: ERD Concepts and Symbols</h2>
+  <div class="symbolGrid">
+    <div class="symbolCard"><svg width="120" height="70"><rect x="20" y="18" width="80" height="34" fill="white" stroke="#1e4e79" stroke-width="3"/><text x="60" y="40" text-anchor="middle" font-size="12">ENTITY</text></svg><strong>Strong entity</strong><br><span class="muted">Rectangle</span></div>
+    <div class="symbolCard"><svg width="120" height="70"><rect x="18" y="16" width="84" height="38" fill="white" stroke="#1e4e79" stroke-width="2"/><rect x="23" y="21" width="74" height="28" fill="none" stroke="#1e4e79" stroke-width="2"/><text x="60" y="40" text-anchor="middle" font-size="11">WEAK</text></svg><strong>Weak entity</strong><br><span class="muted">Double rectangle</span></div>
+    <div class="symbolCard"><svg width="120" height="70"><polygon points="60,10 105,35 60,60 15,35" fill="white" stroke="#1e4e79" stroke-width="3"/><text x="60" y="39" text-anchor="middle" font-size="12">has</text></svg><strong>Relationship</strong><br><span class="muted">Diamond</span></div>
+    <div class="symbolCard"><svg width="120" height="70"><ellipse cx="60" cy="35" rx="42" ry="20" fill="white" stroke="#0e7490" stroke-width="3"/><text x="60" y="39" text-anchor="middle" font-size="12">attr</text></svg><strong>Attribute</strong><br><span class="muted">Oval</span></div>
+    <div class="symbolCard"><svg width="120" height="70"><ellipse cx="60" cy="35" rx="42" ry="20" fill="white" stroke="#0e7490" stroke-width="2"/><ellipse cx="60" cy="35" rx="36" ry="15" fill="none" stroke="#0e7490" stroke-width="2"/><text x="60" y="39" text-anchor="middle" font-size="11">phone</text></svg><strong>Multivalued</strong><br><span class="muted">Double oval</span></div>
+    <div class="symbolCard"><svg width="120" height="70"><ellipse cx="60" cy="35" rx="42" ry="20" fill="white" stroke="#0e7490" stroke-width="3" stroke-dasharray="6 4"/><text x="60" y="39" text-anchor="middle" font-size="12">age</text></svg><strong>Derived</strong><br><span class="muted">Dashed oval</span></div>
+    <div class="symbolCard"><svg width="120" height="70"><ellipse cx="60" cy="35" rx="44" ry="20" fill="white" stroke="#0e7490" stroke-width="3"/><text x="60" y="37" text-anchor="middle" font-size="12" text-decoration="underline">teamID</text></svg><strong>Identifier</strong><br><span class="muted">Underlined attribute</span></div>
+    <div class="symbolCard"><svg width="120" height="70"><line x1="15" y1="35" x2="105" y2="35" stroke="#334155" stroke-width="2"/><text x="25" y="25" font-size="14">1</text><text x="93" y="25" font-size="14">M</text></svg><strong>Connectivity</strong><br><span class="muted">1, M, N and (min,max)</span></div>
+  </div>
+
+  <div class="info"><strong>Working rule:</strong> Start by finding nouns in the scenario. Nouns often become entities or attributes. Then find verbs/phrases that connect nouns; these often become relationships. Finally determine 1:1, 1:M, or M:N and add cardinality such as (0,m), (1,1), or (1,m).</div>
+
+  <h3>Guided Method for Drawing an ER Diagram</h3>
+  <ol>
+    <li>Read the scenario carefully and underline important nouns.</li>
+    <li>Classify nouns as possible entities or attributes.</li>
+    <li>Choose identifiers/key attributes for each entity.</li>
+    <li>Identify relationships using verbs or business rules.</li>
+    <li>Decide connectivity: 1:1, 1:M, or M:N.</li>
+    <li>Decide cardinality/participation: minimum and maximum occurrences.</li>
+    <li>Draw the ERD neatly and label all entities, attributes, relationships, and cardinalities.</li>
+    <li>Review the diagram against the scenario to make sure no information is missing.</li>
+  </ol>
+</section>
+
+<section class="card" id="warmup">
+  <h2>2. Warm-Up Activity: Match ERD Concept to Symbol</h2>
+  <p>Select the correct symbol/notation and write one example.</p>
+  <div id="conceptArea"></div>
+</section>
+
+<section class="card" id="attr">
+  <h2>3. Main Lab Exercise 1: Attribute Categories</h2>
+  <p>Complete the blank rows for <strong>Address</strong>, <strong>Friend</strong>, and <strong>Performance Bonus</strong>. Then check your work.</p>
+  <table>
+    <thead><tr><th>Attribute</th><th>Simple example</th><th>Composite example</th><th>Single-valued?</th><th>Multivalued?</th><th>Derived?</th><th>Identifier / Non-identifier?</th><th>Actions</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>DOB</strong></td><td>DOB = 23101999</td><td>Day=23; Month=10; Year=1999</td><td>Yes</td><td>No</td><td>Usually no; age is derived from DOB</td><td>No</td><td><span class="tag">Example</span></td>
+      </tr>
+      <tr>
+        <td><strong>phoneNo</strong></td><td>phoneNo = 6053676150</td><td>Ctry=60; State=5; Area=367; Num=6150</td><td>May be</td><td>May be: home/mobile/office</td><td>No</td><td>May identify if unique</td><td><span class="tag">Example</span></td>
+      </tr>
+    </tbody>
+    <tbody id="attributeArea"></tbody>
+  </table>
+</section>
+
+<section class="card" id="performer">
+  <h2>4. Main Lab Exercise 2: Performer, Song and Event ERD</h2>
+  <h3>Question 2(a): Identify ERD Symbol</h3>
+  <div id="q2SymbolArea"></div>
+
+  <h3>Question 2(b): Relationship Matrix</h3>
+  <div class="warn">Assumptions: A performer can sing in many events, an event can have many performers. A song can be performed by one or more performers, and a performer can perform only one song in an event.</div>
+  <table>
+    <thead><tr><th>Relationship</th><th>Relationship name</th><th>Connectivity / modeling choice</th><th>Justification</th></tr></thead>
+    <tbody id="q2RelArea"></tbody>
+  </table>
+  <div class="btns">
+    <button onclick="checkQ2Rel()">Check Relationship Table</button>
+    <button class="solution" onclick="toggle('q2RelSol')">View Suggested Relationship Solution</button>
+  </div>
+  <div id="q2RelFeedback" class="feedback"></div>
+  <div id="q2RelSol" class="solutionBox"></div>
+
+  <h3>Question 2(c): Build the Final Performer–Song–Event ERD</h3>
+  <div class="grid2">
+    <div>
+      <label>Entities, identifiers, and attributes</label>
+      <textarea class="large" id="q2_entities" data-save placeholder="Example: PERFORMER(performerID, performerName, gender)..."></textarea>
+      <label>Relationships and cardinality</label>
+      <textarea class="large" id="q2_relationships" data-save placeholder="Example: PERFORMER 1:M PERFORMANCE..."></textarea>
+      <div class="btns">
+        <button onclick="checkQ2ERD()">Check ERD Description</button>
+        <button class="hint" onclick="toggle('q2Hint')">Hint</button>
+        <button class="solution" onclick="toggle('q2Diagram')">View Suggested ERD</button>
+      </div>
+      <div id="q2Feedback" class="feedback"></div>
+      <div id="q2Hint" class="hintBox">Use an associative entity/ternary relationship named PERFORMANCE to connect PERFORMER, SONG, and EVENT. This avoids ambiguity in “a performer can perform only one song in an event.”</div>
+    </div>
+    <div id="q2Diagram" class="solutionBox">
+      <strong>Suggested ERD idea:</strong>
+      <div class="svgBox">
+        <svg width="620" height="330" viewBox="0 0 620 330">
+          <defs><style>.e{fill:white;stroke:#1e4e79;stroke-width:2}.a{fill:white;stroke:#0e7490;stroke-width:2}.r{fill:white;stroke:#7c3aed;stroke-width:2}.t{font:13px Arial}.k{text-decoration:underline;font-weight:bold}</style></defs>
+          <rect class="e" x="30" y="130" width="120" height="45"/><text class="t" x="90" y="157" text-anchor="middle">PERFORMER</text>
+          <ellipse class="a" cx="88" cy="55" rx="55" ry="20"/><text class="t k" x="88" y="60" text-anchor="middle">performerID</text>
+          <ellipse class="a" cx="35" cy="95" rx="65" ry="20"/><text class="t" x="35" y="100" text-anchor="middle">performerName</text>
+          <ellipse class="a" cx="140" cy="95" rx="45" ry="20"/><text class="t" x="140" y="100" text-anchor="middle">gender</text>
+          <line x1="88" y1="75" x2="90" y2="130"/><line x1="50" y1="110" x2="80" y2="130"/><line x1="130" y1="112" x2="105" y2="130"/>
+
+          <rect class="e" x="250" y="130" width="120" height="45"/><text class="t" x="310" y="157" text-anchor="middle">PERFORMANCE</text>
+          <ellipse class="a" cx="310" cy="55" rx="80" ry="20"/><text class="t k" x="310" y="60" text-anchor="middle">performerID+eventID</text>
+          <line x1="310" y1="75" x2="310" y2="130"/>
+
+          <rect class="e" x="470" y="40" width="110" height="45"/><text class="t" x="525" y="67" text-anchor="middle">SONG</text>
+          <ellipse class="a" cx="525" cy="15" rx="45" ry="15"/><text class="t k" x="525" y="20" text-anchor="middle">songID</text>
+          <ellipse class="a" cx="585" cy="105" rx="38" ry="17"/><text class="t" x="585" y="110" text-anchor="middle">duration</text>
+          <ellipse class="a" cx="455" cy="105" rx="35" ry="17"/><text class="t" x="455" y="110" text-anchor="middle">title</text>
+
+          <rect class="e" x="470" y="230" width="110" height="45"/><text class="t" x="525" y="257" text-anchor="middle">EVENT</text>
+          <ellipse class="a" cx="525" cy="205" rx="45" ry="17"/><text class="t k" x="525" y="210" text-anchor="middle">eventID</text>
+          <ellipse class="a" cx="440" cy="300" rx="45" ry="17"/><text class="t" x="440" y="305" text-anchor="middle">eventDate</text>
+          <ellipse class="a" cx="525" cy="305" rx="38" ry="17"/><text class="t" x="525" y="310" text-anchor="middle">venue</text>
+          <ellipse class="a" cx="598" cy="300" rx="45" ry="17"/><text class="t" x="598" y="305" text-anchor="middle">eventName</text>
+
+          <line x1="150" y1="153" x2="250" y2="153"/><text class="t" x="180" y="145">1</text><text class="t" x="225" y="145">M</text>
+          <line x1="370" y1="138" x2="470" y2="72"/><text class="t" x="392" y="118">M</text><text class="t" x="452" y="82">1</text>
+          <line x1="370" y1="166" x2="470" y2="243"/><text class="t" x="392" y="190">M</text><text class="t" x="452" y="236">1</text>
+        </svg>
+      </div>
+      <p>Suggested content: PERFORMER(performerID, performerName, gender); SONG(songID, title, duration); EVENT(eventID, eventName, eventDate, venue); PERFORMANCE(performerID, songID, eventID). Connectivity: PERFORMER 1:M PERFORMANCE, SONG 1:M PERFORMANCE, EVENT 1:M PERFORMANCE.</p>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="soccer">
+  <h2>5. Main Lab Exercise 3: Soccer Tournament ERD Scenario</h2>
+  <div class="info">Scenario: A database is needed to manage a soccer tournament. The tournament has teams; each team has players; teams play matches as host and guest; each match has result details; each match has exactly three referees.</div>
+
+  <h3>Question 3(a): Identify Entities and Attributes</h3>
+  <table>
+    <thead><tr><th>No.</th><th>Entity</th><th>Identifier / key attribute</th><th>Other attributes</th></tr></thead>
+    <tbody id="soccerEntityArea"></tbody>
+  </table>
+  <div class="btns">
+    <button onclick="checkSoccerEntities()">Check Entities</button>
+    <button class="solution" onclick="toggle('soccerEntitySol')">View Entity Solution</button>
+  </div>
+  <div id="soccerEntityFeedback" class="feedback"></div>
+  <div id="soccerEntitySol" class="solutionBox"></div>
+
+  <h3>Question 3(b): Identify Relationships, Connectivity, and Cardinality</h3>
+  <table>
+    <thead><tr><th>No.</th><th>Entity 1</th><th>Relationship name</th><th>Entity 2</th><th>Connectivity</th><th>Cardinality / participation</th></tr></thead>
+    <tbody id="soccerRelArea"></tbody>
+  </table>
+  <div class="btns">
+    <button onclick="checkSoccerRels()">Check Relationships</button>
+    <button class="solution" onclick="toggle('soccerRelSol')">View Relationship Solution</button>
+  </div>
+  <div id="soccerRelFeedback" class="feedback"></div>
+  <div id="soccerRelSol" class="solutionBox"></div>
+
+  <h3>Question 3(c): Draw/Describe Complete Soccer ERD</h3>
+  <div class="grid2">
+    <div>
+      <label>Your ERD description</label>
+      <textarea class="large" id="soccer_erd_desc" data-save placeholder="Describe or paste your ERD: TEAM 1:M PLAYER, TEAM hosts MATCH, MATCH M:N REFEREE through MATCH_REFEREE..."></textarea>
+      <label>Assumptions made</label>
+      <textarea class="small" id="soccer_assumptions" data-save placeholder="Example: matchID is assumed as the identifier for MATCH."></textarea>
+      <div class="btns">
+        <button onclick="checkSoccerERD()">Check ERD Description</button>
+        <button class="hint" onclick="toggle('soccerHint')">Hint</button>
+        <button class="solution" onclick="toggle('soccerDiagram')">View Suggested Soccer ERD</button>
+      </div>
+      <div id="soccerERDFeedback" class="feedback"></div>
+      <div id="soccerHint" class="hintBox">Do not forget two role-based relationships from TEAM to MATCH: host team and guest team. Also use MATCH_REFEREE to model the M:N relationship between MATCH and REFEREE and the exactly-three-referees rule.</div>
+    </div>
+    <div id="soccerDiagram" class="solutionBox">
+      <strong>Suggested Soccer ERD idea:</strong>
+      <div class="svgBox">
+        <svg width="700" height="360" viewBox="0 0 700 360">
+          <defs><style>.e{fill:white;stroke:#1e4e79;stroke-width:2}.a{fill:white;stroke:#0e7490;stroke-width:2}.t{font:13px Arial}.k{text-decoration:underline;font-weight:bold}.line{stroke:#334155;stroke-width:2}</style></defs>
+          <rect class="e" x="40" y="125" width="110" height="45"/><text class="t" x="95" y="153" text-anchor="middle">TEAM</text>
+          <ellipse class="a" cx="95" cy="70" rx="45" ry="17"/><text class="t k" x="95" y="75" text-anchor="middle">teamID</text>
+          <ellipse class="a" cx="35" cy="105" rx="55" ry="17"/><text class="t" x="35" y="110" text-anchor="middle">teamName</text>
+          <ellipse class="a" cx="155" cy="105" rx="55" ry="17"/><text class="t" x="155" y="110" text-anchor="middle">city</text>
+          <line class="line" x1="95" y1="87" x2="95" y2="125"/>
+
+          <rect class="e" x="40" y="260" width="110" height="45"/><text class="t" x="95" y="288" text-anchor="middle">PLAYER</text>
+          <ellipse class="a" cx="95" cy="335" rx="50" ry="17"/><text class="t k" x="95" y="340" text-anchor="middle">playerNo</text>
+          <line class="line" x1="95" y1="305" x2="95" y2="318"/>
+          <line class="line" x1="95" y1="170" x2="95" y2="260"/><text class="t" x="105" y="205">1</text><text class="t" x="105" y="245">M</text><text class="t" x="115" y="220">has</text>
+
+          <rect class="e" x="300" y="125" width="120" height="45"/><text class="t" x="360" y="153" text-anchor="middle">MATCH</text>
+          <ellipse class="a" cx="360" cy="70" rx="45" ry="17"/><text class="t k" x="360" y="75" text-anchor="middle">matchID</text>
+          <ellipse class="a" cx="285" cy="100" rx="45" ry="17"/><text class="t" x="285" y="105" text-anchor="middle">date/time</text>
+          <ellipse class="a" cx="435" cy="100" rx="55" ry="17"/><text class="t" x="435" y="105" text-anchor="middle">result attrs</text>
+          <line class="line" x1="150" y1="140" x2="300" y2="135"/><text class="t" x="190" y="130">hosts 1:M</text>
+          <line class="line" x1="150" y1="160" x2="300" y2="165"/><text class="t" x="190" y="180">guest 1:M</text>
+
+          <rect class="e" x="540" y="40" width="120" height="45"/><text class="t" x="600" y="68" text-anchor="middle">REFEREE</text>
+          <ellipse class="a" cx="600" cy="18" rx="45" ry="15"/><text class="t k" x="600" y="23" text-anchor="middle">refereeID</text>
+
+          <rect class="e" x="520" y="200" width="160" height="45"/><text class="t" x="600" y="228" text-anchor="middle">MATCH_REFEREE</text>
+          <ellipse class="a" cx="600" cy="280" rx="80" ry="17"/><text class="t k" x="600" y="285" text-anchor="middle">matchID+refereeID</text>
+          <line class="line" x1="420" y1="160" x2="520" y2="215"/><text class="t" x="450" y="190">1:M</text>
+          <line class="line" x1="600" y1="85" x2="600" y2="200"/><text class="t" x="610" y="140">1:M</text>
+          <text class="t" x="445" y="250">Constraint: exactly 3 referees per match</text>
+        </svg>
+      </div>
+      <p>Suggested ERD: TEAM(teamID, teamName, mainStadium, city) — 1:M — PLAYER(playerNo, playerName, DoB, startYear, shirtNo). MATCH has role-based relationships to TEAM: HOST_TEAM and GUEST_TEAM. MATCH connects to REFEREE through MATCH_REFEREE. Constraint: exactly 3 referees for every match.</p>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="builder">
+  <h2>6. Simple ERD Draft Builder</h2>
+  <p>Use this quick builder to collect ERD components before drawing neatly on paper or in a tool. Click tokens to add them to your draft area.</p>
+  <div class="grid2">
+    <div>
+      <h3>Token Bank</h3>
+      <div class="tokenBank">
+        <span class="token" onclick="addCanvas('ENTITY: TEAM')">ENTITY: TEAM</span>
+        <span class="token" onclick="addCanvas('ENTITY: PLAYER')">ENTITY: PLAYER</span>
+        <span class="token" onclick="addCanvas('ENTITY: MATCH')">ENTITY: MATCH</span>
+        <span class="token" onclick="addCanvas('ENTITY: REFEREE')">ENTITY: REFEREE</span>
+        <span class="token" onclick="addCanvas('ENTITY: PERFORMANCE')">ENTITY: PERFORMANCE</span>
+        <span class="token" onclick="addCanvas('ATTRIBUTE: teamID')">ATTRIBUTE: teamID</span>
+        <span class="token" onclick="addCanvas('ATTRIBUTE: playerNo')">ATTRIBUTE: playerNo</span>
+        <span class="token" onclick="addCanvas('RELATIONSHIP: has')">RELATIONSHIP: has</span>
+        <span class="token" onclick="addCanvas('RELATIONSHIP: hosts')">RELATIONSHIP: hosts</span>
+        <span class="token" onclick="addCanvas('CARDINALITY: 1:M')">CARDINALITY: 1:M</span>
+        <span class="token" onclick="addCanvas('CARDINALITY: M:N')">CARDINALITY: M:N</span>
+      </div>
+      <label>Add your own token</label>
+      <div class="grid2"><input type="text" id="customToken" placeholder="Example: ATTRIBUTE: shirtNo"><button onclick="addCustomToken()">Add Token</button></div>
+    </div>
+    <div>
+      <h3>Your Draft Area</h3>
+      <div id="canvas" class="erdCanvas"></div>
+      <label>Explain your draft</label>
+      <textarea class="small" id="builder_notes" data-save placeholder="Write how your ERD components connect..."></textarea>
+      <div class="btns">
+        <button class="secondary" onclick="saveCanvas()">Save Draft</button>
+        <button class="danger" onclick="clearCanvas()">Clear Draft</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="assignment">
+  <h2>7. Lab Assignment: Choose Bus Database OR Zoo Database</h2>
+  <p>List at least <strong>five entities</strong> and <strong>three attributes</strong> for each entity. Then describe/draw a complete ER diagram.</p>
+  <label>Chosen database</label>
+  <select id="chosenDb" data-save>
+    <option value="">-- choose --</option>
+    <option value="bus">Bus Database</option>
+    <option value="zoo">Zoo Database</option>
+  </select>
+  <table>
+    <thead><tr><th>No.</th><th>Entity</th><th>Identifier</th><th>Attribute 1</th><th>Attribute 2</th><th>Attribute 3</th><th>Possible relationship(s)</th></tr></thead>
+    <tbody id="assignRows"></tbody>
+  </table>
+  <div class="btns">
+    <button onclick="checkAssignment()">Check Assignment Table</button>
+    <button class="hint" onclick="toggle('assignHint')">Hint</button>
+    <button class="solution" onclick="showAssignmentSample()">View Sample for Selected Database</button>
+  </div>
+  <div id="assignFeedback" class="feedback"></div>
+  <div id="assignHint" class="hintBox">Each entity should have one identifier/key and at least three attributes. Add relationships such as BUS assigned to TRIP, DRIVER drives TRIP, ANIMAL lives in ENCLOSURE, or VET treats ANIMAL.</div>
+  <div id="assignSample" class="solutionBox"></div>
+
+  <label>Draw/describe your final assignment ER diagram</label>
+  <textarea class="large" id="assign_erd" data-save placeholder="Describe your ERD, including entities, attributes, identifiers, relationships, and cardinalities."></textarea>
+</section>
+
+<section class="card" id="submit">
+  <h2>8. Submission Checklist and Marking Rubric</h2>
+  <div class="grid2">
+    <div>
+      <h3>Checklist</h3>
+      <div class="checklist" id="checklist"></div>
+    </div>
+    <div>
+      <h3>Marking Rubric</h3>
+      <table>
+        <thead><tr><th>Criteria</th><th>Marks</th></tr></thead>
+        <tbody>
+          <tr><td>Understanding of ERD symbols and concepts</td><td>20</td></tr>
+          <tr><td>Attribute classification</td><td>20</td></tr>
+          <tr><td>Relationship and cardinality analysis</td><td>25</td></tr>
+          <tr><td>ERD completeness and correctness</td><td>25</td></tr>
+          <tr><td>Presentation and submission</td><td>10</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="success"><strong>Before submitting:</strong> click <strong>Export Answers</strong> to download a text copy, or click <strong>Print / Save as PDF</strong>.</div>
+</section>
+</main>
+
+<div class="footer">
+<div class="wrap">
+  <div class="muted"><strong>Lab #1 ERD Interactive Lab</strong> — answers are saved in this browser.</div>
+  <div class="btns" style="margin:0">
+    <button onclick="exportAnswers()">Export Answers</button>
+    <button class="secondary" onclick="window.print()">Print / Save as PDF</button>
+    <button class="danger" onclick="clearSaved()">Clear Saved Answers</button>
+  </div>
+</div>
+</div>
+
+<script>
+const DATA = {"concepts": [{"id": "c1", "concept": "Strong entity", "answer": "Rectangle", "example": "TEAM, PLAYER", "hint": "A strong entity can exist independently."}, {"id": "c2", "concept": "Weak entity", "answer": "Double rectangle", "example": "DEPENDANT", "hint": "A weak entity depends on another entity for identification."}, {"id": "c3", "concept": "Relationship", "answer": "Diamond", "example": "TEAM has PLAYER", "hint": "Relationships are usually verbs or verb phrases between entities."}, {"id": "c4", "concept": "Simple attribute", "answer": "Oval", "example": "gender", "hint": "Simple attributes cannot normally be divided into smaller meaningful parts."}, {"id": "c5", "concept": "Composite attribute", "answer": "Oval with sub-attributes", "example": "address → street, city, state", "hint": "Composite attributes can be split into smaller parts."}, {"id": "c6", "concept": "Multivalued attribute", "answer": "Double oval", "example": "phoneNo, friend", "hint": "Multivalued attributes can have more than one value for one entity occurrence."}, {"id": "c7", "concept": "Derived attribute", "answer": "Dashed oval", "example": "age from DOB", "hint": "Derived attributes can be calculated from other data."}, {"id": "c8", "concept": "Identifier/key attribute", "answer": "Underlined attribute", "example": "teamID, playerNo", "hint": "An identifier uniquely identifies one entity occurrence."}], "attributes": [{"id": "address", "name": "Address", "sample": "Address = 12 Main St, Ipoh", "composite": "HouseNo=12; Street=Main St; City=Ipoh; State=Perak; Postcode=31400", "single": "Usually single-valued for one current address; can be multivalued if storing many addresses", "multi": "Yes, if home/work/previous addresses are stored", "derived": "No", "identifier": "Usually non-identifier", "checks": ["address", "street", "city", "state", "single", "multi", "no", "non"]}, {"id": "friend", "name": "Friend", "sample": "Friend = Ali", "composite": "FriendName may be split into fName/lName if needed", "single": "No, usually a person can have many friends", "multi": "Yes", "derived": "No", "identifier": "Non-identifier; often better modeled as relationship/entity", "checks": ["friend", "ali", "many", "yes", "no", "non"]}, {"id": "bonus", "name": "Performance Bonus", "sample": "Bonus = RM500", "composite": "Can be split into amount, currency, bonusDate if required", "single": "Usually single-valued for one period", "multi": "May be multivalued if many years/periods are stored", "derived": "Often derived from salary/performance score", "identifier": "Non-identifier", "checks": ["bonus", "rm", "amount", "period", "derived", "non"]}], "q2_items": [["Performer", "Entity", "Rectangle"], ["Song", "Entity", "Rectangle"], ["Event", "Entity", "Rectangle"], ["Performer name", "Attribute of PERFORMER", "Oval"], ["Title of a song", "Attribute of SONG", "Oval"], ["Event date", "Attribute of EVENT", "Oval"], ["Event venue", "Attribute of EVENT", "Oval"], ["Event name", "Attribute of EVENT", "Oval"], ["Performer gender", "Attribute of PERFORMER", "Oval"], ["Song duration", "Attribute of SONG", "Oval"]], "q2_rel": [{"rel": "PERFORMER - EVENT", "name": "sings in / performs at", "conn": "M:N", "note": "A performer can sing in many events; an event can have many performers."}, {"rel": "PERFORMER - SONG - EVENT", "name": "PERFORMANCE", "conn": "Ternary relationship / associative entity", "note": "Each performance links one performer, one song, and one event."}, {"rel": "SONG - PERFORMANCE", "name": "is performed in", "conn": "1:M from SONG to PERFORMANCE", "note": "A song can appear in many performance occurrences."}, {"rel": "EVENT - PERFORMANCE", "name": "contains", "conn": "1:M from EVENT to PERFORMANCE", "note": "An event can contain many performance occurrences."}, {"rel": "PERFORMER - PERFORMANCE", "name": "makes", "conn": "1:M from PERFORMER to PERFORMANCE", "note": "A performer can have many performance occurrences across events."}], "soccer_entities": [{"entity": "TEAM", "key": "teamID", "attrs": "teamName, mainStadium, city"}, {"entity": "PLAYER", "key": "playerNo", "attrs": "playerName, DoB, startYear, shirtNo"}, {"entity": "MATCH", "key": "matchID (assumed)", "attrs": "matchDate, matchTime, stadium, hostPoints, guestPoints, hostGoals, guestGoals"}, {"entity": "REFEREE", "key": "refereeID", "attrs": "refereeName, DoB, yearsExperience"}, {"entity": "MATCH_REFEREE / OFFICIATES", "key": "matchID + refereeID", "attrs": "role optional; used to enforce three referees per match"}], "soccer_rels": [{"e1": "TEAM", "rel": "has / owns", "e2": "PLAYER", "conn": "1:M", "card": "TEAM (1,m), PLAYER (1,1): each team has many players; each player belongs to exactly one team."}, {"e1": "TEAM", "rel": "hosts", "e2": "MATCH", "conn": "1:M", "card": "Each match has exactly one host team; a team may host many matches."}, {"e1": "TEAM", "rel": "visits / plays as guest", "e2": "MATCH", "conn": "1:M", "card": "Each match has exactly one guest team; a team may be guest in many matches."}, {"e1": "MATCH", "rel": "is officiated by", "e2": "REFEREE", "conn": "M:N", "card": "Each match has exactly three referees; a referee may officiate many matches. Use MATCH_REFEREE."}, {"e1": "MATCH", "rel": "has result", "e2": "Result attributes of MATCH", "conn": "1:1", "card": "Result values may be hostPoints, guestPoints, hostGoals, guestGoals."}], "assignment_samples": {"bus": [["BUS", "busID", "plateNo", "capacity", "model", "BUS assigned to TRIP"], ["DRIVER", "driverID", "driverName", "licenseNo", "phoneNo", "DRIVER drives TRIP"], ["ROUTE", "routeID", "origin", "destination", "distance", "TRIP follows ROUTE"], ["TRIP", "tripID", "tripDate", "departureTime", "arrivalTime", "PASSENGER books TRIP"], ["PASSENGER", "passengerID", "passengerName", "phoneNo", "email", "PASSENGER books TRIP"]], "zoo": [["ANIMAL", "animalID", "animalName", "species", "age", "ANIMAL lives in ENCLOSURE"], ["ENCLOSURE", "enclosureID", "enclosureName", "location", "capacity", "ENCLOSURE houses ANIMAL"], ["KEEPER", "keeperID", "keeperName", "phoneNo", "shift", "KEEPER cares for ANIMAL"], ["FEEDING", "feedingID", "feedingTime", "foodType", "quantity", "FEEDING is given to ANIMAL"], ["VET", "vetID", "vetName", "specialization", "phoneNo", "VET treats ANIMAL"]]}};
+
+function escapeHtml(str){ return String(str||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function norm(s){ return String(s||"").toLowerCase().replace(/[“”]/g,"'").replace(/[();,]/g," ").replace(/\s+/g," ").trim(); }
+function toggle(id){ const el=document.getElementById(id); if(el) el.style.display=el.style.display==="block"?"none":"block"; }
+function setFeedback(id, ok, msg){ const el=document.getElementById(id); if(!el)return; el.className="feedback "+(ok?"ok":"no"); el.innerHTML=msg; }
+function containsAll(text, arr){ const n=norm(text); return arr.filter(x=>!n.includes(String(x).toLowerCase())); }
+
+function createConceptArea(){
+  const opts=["","Rectangle","Double rectangle","Diamond","Oval","Oval with sub-attributes","Double oval","Dashed oval","Underlined attribute"];
+  let html='<table><thead><tr><th>No.</th><th>ERD concept</th><th>Correct symbol / notation</th><th>Your example</th><th>Actions</th></tr></thead><tbody>';
+  DATA.concepts.forEach((c,i)=>{
+    html+=`<tr><td>${i+1}</td><td><strong>${c.concept}</strong></td><td><select id="${c.id}_symbol" data-save>${opts.map(o=>`<option value="${o}">${o||"-- choose --"}</option>`).join("")}</select></td><td><input type="text" id="${c.id}_example" data-save placeholder="Write one example"></td><td><button onclick="checkConcept('${c.id}')">Check</button><br><br><button class="hint" onclick="toggle('${c.id}_hint')">Hint</button><br><br><button class="solution" onclick="toggle('${c.id}_sol')">Solution</button></td></tr>
+    <tr><td colspan="5"><div id="${c.id}_fb" class="feedback"></div><div id="${c.id}_hint" class="hintBox">${escapeHtml(c.hint)}</div><div id="${c.id}_sol" class="solutionBox"><strong>Answer:</strong> ${escapeHtml(c.answer)}<br><strong>Example:</strong> ${escapeHtml(c.example)}</div></td></tr>`;
+  });
+  html+='</tbody></table>';
+  document.getElementById("conceptArea").innerHTML=html;
+}
+function checkConcept(id){
+  const c=DATA.concepts.find(x=>x.id===id);
+  const sel=document.getElementById(id+"_symbol").value;
+  const ex=document.getElementById(id+"_example").value.trim();
+  const ok=sel===c.answer && ex.length>1;
+  setFeedback(id+"_fb", ok, ok?"Correct. Good example included.":`Check again. The correct symbol is related to: ${c.hint}`);
+  updateProgress();
+}
+
+function createAttributeArea(){
+  let html="";
+  DATA.attributes.forEach(a=>{
+    html+=`<tr>
+      <td><strong>${a.name}</strong></td>
+      <td><textarea class="tiny" id="${a.id}_simple" data-save></textarea></td>
+      <td><textarea class="tiny" id="${a.id}_composite" data-save></textarea></td>
+      <td><textarea class="tiny" id="${a.id}_single" data-save></textarea></td>
+      <td><textarea class="tiny" id="${a.id}_multi" data-save></textarea></td>
+      <td><textarea class="tiny" id="${a.id}_derived" data-save></textarea></td>
+      <td><textarea class="tiny" id="${a.id}_identifier" data-save></textarea></td>
+      <td><button onclick="checkAttribute('${a.id}')">Check</button><br><br><button class="hint" onclick="toggle('${a.id}_hint')">Hint</button><br><br><button class="solution" onclick="toggle('${a.id}_sol')">Solution</button></td>
+    </tr>
+    <tr><td colspan="8"><div id="${a.id}_fb" class="feedback"></div><div id="${a.id}_hint" class="hintBox">Think whether ${a.name} can be split into smaller parts, whether one person can have many values, whether it can be calculated, and whether it uniquely identifies a person/object.</div><div id="${a.id}_sol" class="solutionBox">
+      <strong>Simple:</strong> ${escapeHtml(a.sample)}<br>
+      <strong>Composite:</strong> ${escapeHtml(a.composite)}<br>
+      <strong>Single-valued:</strong> ${escapeHtml(a.single)}<br>
+      <strong>Multivalued:</strong> ${escapeHtml(a.multi)}<br>
+      <strong>Derived:</strong> ${escapeHtml(a.derived)}<br>
+      <strong>Identifier:</strong> ${escapeHtml(a.identifier)}
+    </div></td></tr>`;
+  });
+  document.getElementById("attributeArea").innerHTML=html;
+}
+function checkAttribute(id){
+  const a=DATA.attributes.find(x=>x.id===id);
+  const text=["simple","composite","single","multi","derived","identifier"].map(s=>document.getElementById(id+"_"+s).value).join(" ");
+  const filled=["simple","composite","single","multi","derived","identifier"].filter(s=>document.getElementById(id+"_"+s).value.trim().length>0).length;
+  const ok=filled===6 && containsAll(text, a.checks).length <= Math.max(1, Math.floor(a.checks.length/2));
+  setFeedback(id+"_fb", ok, ok?"Good. Your row is complete and mostly matches the expected logic.":`Complete all six boxes and compare your logic with the hint/solution.`);
+  updateProgress();
+}
+
+function createQ2Symbols(){
+  const opts=["","Entity","Attribute of PERFORMER","Attribute of SONG","Attribute of EVENT","Relationship"];
+  const sym=["","Rectangle","Oval","Diamond","Double oval","Dashed oval"];
+  let html='<table><thead><tr><th>No.</th><th>Item</th><th>Entity / Attribute / Relationship?</th><th>Symbol to draw</th><th>Actions</th></tr></thead><tbody>';
+  DATA.q2_items.forEach((row,i)=>{
+    html+=`<tr><td>${i+1}</td><td>${row[0]}</td><td><select id="q2_${i}_cat" data-save>${opts.map(o=>`<option value="${o}">${o||"-- choose --"}</option>`).join("")}</select></td><td><select id="q2_${i}_sym" data-save>${sym.map(o=>`<option value="${o}">${o||"-- choose --"}</option>`).join("")}</select></td><td><button onclick="checkQ2Symbol(${i})">Check</button><br><br><button class="solution" onclick="toggle('q2_${i}_sol')">Solution</button></td></tr>
+    <tr><td colspan="5"><div id="q2_${i}_fb" class="feedback"></div><div id="q2_${i}_sol" class="solutionBox"><strong>Category:</strong> ${row[1]}<br><strong>Symbol:</strong> ${row[2]}</div></td></tr>`;
+  });
+  html+='</tbody></table>';
+  document.getElementById("q2SymbolArea").innerHTML=html;
+}
+function checkQ2Symbol(i){
+  const row=DATA.q2_items[i];
+  const cat=document.getElementById(`q2_${i}_cat`).value;
+  const sym=document.getElementById(`q2_${i}_sym`).value;
+  const ok=cat===row[1] && sym===row[2];
+  setFeedback(`q2_${i}_fb`, ok, ok?"Correct.":"Check whether the item is an entity or an attribute, then choose the correct symbol.");
+  updateProgress();
+}
+function createQ2RelArea(){
+  let html="";
+  for(let i=0;i<5;i++){
+    html+=`<tr><td><input type="text" id="q2rel_${i}_rel" data-save></td><td><input type="text" id="q2rel_${i}_name" data-save></td><td><input type="text" id="q2rel_${i}_conn" data-save></td><td><textarea class="tiny" id="q2rel_${i}_note" data-save></textarea></td></tr>`;
+  }
+  document.getElementById("q2RelArea").innerHTML=html;
+  document.getElementById("q2RelSol").innerHTML = DATA.q2_rel.map(r=>`<p><strong>${escapeHtml(r.rel)}</strong> — ${escapeHtml(r.name)} — ${escapeHtml(r.conn)}<br>${escapeHtml(r.note)}</p>`).join("");
+}
+function checkQ2Rel(){
+  const text=[...document.querySelectorAll("[id^='q2rel_']")].map(x=>x.value).join(" ");
+  const missing=containsAll(text, ["performer","song","event","performance","m:n","1:m"]);
+  setFeedback("q2RelFeedback", missing.length===0, missing.length===0?"Good. Your relationship table includes the main entities, PERFORMANCE, and connectivity.":"Missing/unclear: "+missing.join(", ")+". Consider using PERFORMANCE as an associative/ternary relationship.");
+  updateProgress();
+}
+function checkQ2ERD(){
+  const text=document.getElementById("q2_entities").value+" "+document.getElementById("q2_relationships").value;
+  const missing=containsAll(text, ["performer","song","event","performance","performerid","songid","eventid","1:m"]);
+  setFeedback("q2Feedback", missing.length===0, missing.length===0?"Good. Your ERD description contains the major required components.":"Missing/unclear: "+missing.join(", ")+". Add entities, identifiers, PERFORMANCE, and 1:M relationships.");
+  updateProgress();
+}
+
+function createSoccerAreas(){
+  let ent="";
+  for(let i=0;i<6;i++){
+    ent+=`<tr><td>${i+1}</td><td><input type="text" id="soc_ent_${i}" data-save></td><td><input type="text" id="soc_key_${i}" data-save></td><td><textarea class="tiny" id="soc_attr_${i}" data-save></textarea></td></tr>`;
+  }
+  document.getElementById("soccerEntityArea").innerHTML=ent;
+  document.getElementById("soccerEntitySol").innerHTML = "<table><thead><tr><th>Entity</th><th>Identifier</th><th>Attributes</th></tr></thead><tbody>"+DATA.soccer_entities.map(e=>`<tr><td>${escapeHtml(e.entity)}</td><td>${escapeHtml(e.key)}</td><td>${escapeHtml(e.attrs)}</td></tr>`).join("")+"</tbody></table>";
+
+  let rel="";
+  for(let i=0;i<7;i++){
+    rel+=`<tr><td>${i+1}</td><td><input type="text" id="soc_e1_${i}" data-save></td><td><input type="text" id="soc_rel_${i}" data-save></td><td><input type="text" id="soc_e2_${i}" data-save></td><td><input type="text" id="soc_conn_${i}" data-save></td><td><textarea class="tiny" id="soc_card_${i}" data-save></textarea></td></tr>`;
+  }
+  document.getElementById("soccerRelArea").innerHTML=rel;
+  document.getElementById("soccerRelSol").innerHTML = DATA.soccer_rels.map(r=>`<p><strong>${escapeHtml(r.e1)} ${escapeHtml(r.rel)} ${escapeHtml(r.e2)}</strong> — ${escapeHtml(r.conn)}<br>${escapeHtml(r.card)}</p>`).join("");
+}
+function checkSoccerEntities(){
+  const text=[...document.querySelectorAll("[id^='soc_ent_'],[id^='soc_key_'],[id^='soc_attr_']")].map(x=>x.value).join(" ");
+  const missing=containsAll(text, ["team","player","match","referee","teamid","playerno","refereeid"]);
+  const hasMatchKey=norm(text).includes("matchid") || norm(text).includes("assumed");
+  if(!hasMatchKey) missing.push("matchID/assumed match key");
+  setFeedback("soccerEntityFeedback", missing.length===0, missing.length===0?"Good. Your soccer entities and key attributes are mostly complete.":"Missing/unclear: "+missing.join(", "));
+  updateProgress();
+}
+function checkSoccerRels(){
+  const text=[...document.querySelectorAll("[id^='soc_e1_'],[id^='soc_rel_'],[id^='soc_e2_'],[id^='soc_conn_'],[id^='soc_card_']")].map(x=>x.value).join(" ");
+  const missing=containsAll(text, ["team","player","match","referee","host","guest","1:m","m:n"]);
+  if(!(norm(text).includes("match_referee") || norm(text).includes("officiates"))) missing.push("MATCH_REFEREE/OFFICIATES");
+  setFeedback("soccerRelFeedback", missing.length===0, missing.length===0?"Good. Your relationship table includes the important soccer relationships.":"Missing/unclear: "+missing.join(", "));
+  updateProgress();
+}
+function checkSoccerERD(){
+  const text=document.getElementById("soccer_erd_desc").value+" "+document.getElementById("soccer_assumptions").value;
+  const missing=containsAll(text, ["team","player","match","referee","host","guest","match_referee","1:m"]);
+  setFeedback("soccerERDFeedback", missing.length===0, missing.length===0?"Good. Your soccer ERD description includes the main required components.":"Missing/unclear: "+missing.join(", ")+". Include role-based host/guest TEAM relationships and MATCH_REFEREE.");
+  updateProgress();
+}
+
+function createAssignmentRows(){
+  let html="";
+  for(let i=0;i<5;i++){
+    html+=`<tr><td>${i+1}</td><td><input type="text" id="assign_ent_${i}" data-save></td><td><input type="text" id="assign_key_${i}" data-save></td><td><input type="text" id="assign_a1_${i}" data-save></td><td><input type="text" id="assign_a2_${i}" data-save></td><td><input type="text" id="assign_a3_${i}" data-save></td><td><textarea class="tiny" id="assign_rel_${i}" data-save></textarea></td></tr>`;
+  }
+  document.getElementById("assignRows").innerHTML=html;
+}
+function checkAssignment(){
+  let complete=0;
+  for(let i=0;i<5;i++){
+    const fields=["ent","key","a1","a2","a3","rel"].map(f=>document.getElementById(`assign_${f}_${i}`).value.trim());
+    if(fields.every(x=>x.length>0)) complete++;
+  }
+  const desc=document.getElementById("assign_erd").value.trim();
+  const ok=complete>=5 && desc.length>30 && document.getElementById("chosenDb").value;
+  setFeedback("assignFeedback", ok, ok?"Good. You have at least five complete entities and an ERD description.":`Complete rows: ${complete}/5. Also choose a database and describe/draw the final ERD.`);
+  updateProgress();
+}
+function showAssignmentSample(){
+  const db=document.getElementById("chosenDb").value;
+  const box=document.getElementById("assignSample");
+  box.style.display="block";
+  if(!db){ box.innerHTML="Choose Bus Database or Zoo Database first."; return; }
+  const rows=DATA.assignment_samples[db];
+  box.innerHTML = `<strong>Sample acceptable ${db==="bus"?"Bus":"Zoo"} Database entities:</strong>`+
+    `<table><thead><tr><th>Entity</th><th>Identifier</th><th>Attribute 1</th><th>Attribute 2</th><th>Attribute 3</th><th>Relationship</th></tr></thead><tbody>`+
+    rows.map(r=>`<tr>${r.map(x=>`<td>${escapeHtml(x)}</td>`).join("")}</tr>`).join("")+
+    `</tbody></table>`;
+}
+
+function addCanvas(text){
+  const div=document.createElement("span");
+  div.className="canvasItem";
+  if(text.startsWith("ENTITY")) div.className+=" entityShape";
+  if(text.startsWith("ATTRIBUTE")) div.className+=" attrShape";
+  if(text.startsWith("RELATIONSHIP")) div.className+=" relShape";
+  div.textContent=text;
+  document.getElementById("canvas").appendChild(div);
+  saveCanvas();
+}
+function addCustomToken(){
+  const val=document.getElementById("customToken").value.trim();
+  if(val){ addCanvas(val); document.getElementById("customToken").value=""; }
+}
+function saveCanvas(){
+  localStorage.setItem("lab1_canvas", document.getElementById("canvas").innerHTML);
+}
+function clearCanvas(){
+  if(confirm("Clear the ERD draft area?")){ document.getElementById("canvas").innerHTML=""; saveCanvas(); }
+}
+
+function createChecklist(){
+  const items=[
+    "Student name, ID, lab group, and date are filled in.",
+    "Warm-up ERD symbol activity completed.",
+    "Question 1 attribute category table completed with examples.",
+    "Question 2 ERD symbols, relationship matrix, and final ERD completed.",
+    "Question 3 soccer tournament entities, attributes, relationships, and ERD completed.",
+    "Question 4 Bus/Zoo assignment completed with at least five entities and three attributes each.",
+    "All identifiers are underlined or clearly marked.",
+    "Connectivity/cardinality is written clearly on every relationship."
+  ];
+  document.getElementById("checklist").innerHTML=items.map((t,i)=>`<label><input type="checkbox" id="chk_${i+1}" data-save> ${t}</label>`).join("");
+}
+
+function initSave(){
+  document.querySelectorAll("[data-save]").forEach(el=>{
+    if(!el.id)return;
+    const key="lab1_"+el.id;
+    const saved=localStorage.getItem(key);
+    if(saved!==null){ if(el.type==="checkbox") el.checked=saved==="true"; else el.value=saved; }
+    el.addEventListener("input",()=>{ localStorage.setItem(key, el.type==="checkbox"?(el.checked?"true":"false"):el.value); updateProgress(); });
+    el.addEventListener("change",()=>{ localStorage.setItem(key, el.type==="checkbox"?(el.checked?"true":"false"):el.value); updateProgress(); });
+  });
+  const canvasSaved=localStorage.getItem("lab1_canvas");
+  if(canvasSaved) document.getElementById("canvas").innerHTML=canvasSaved;
+}
+function updateProgress(){
+  const items=[...document.querySelectorAll("[data-save]")];
+  if(!items.length)return;
+  let filled=0;
+  items.forEach(el=>{ if(el.type==="checkbox"){ if(el.checked)filled++; } else if((el.value||"").trim().length>0) filled++; });
+  const pct=Math.round(filled/items.length*100);
+  document.getElementById("progressInner").style.width=pct+"%";
+  document.getElementById("progressText").textContent=`Progress: ${pct}% (${filled}/${items.length} fields completed)`;
+}
+
+function exportAnswers(){
+  const lines=[];
+  lines.push("LAB #1 ERD INTERACTIVE SUBMISSION");
+  lines.push("Conceptual Database Modeling using Entity Relationship Diagram");
+  lines.push("==============================================================");
+  lines.push(`Student Name: ${document.getElementById("studentName").value||""}`);
+  lines.push(`Student ID: ${document.getElementById("studentId").value||""}`);
+  lines.push(`Lab Group: ${document.getElementById("labGroup").value||""}`);
+  lines.push(`Date: ${document.getElementById("labDate").value||""}`);
+  lines.push("");
+
+  lines.push("WARM-UP: ERD SYMBOLS");
+  DATA.concepts.forEach((c,i)=>{
+    lines.push(`${i+1}. ${c.concept} | Symbol: ${document.getElementById(c.id+"_symbol").value||""} | Example: ${document.getElementById(c.id+"_example").value||""}`);
+  });
+  lines.push("");
+
+  lines.push("QUESTION 1: ATTRIBUTE CATEGORIES");
+  DATA.attributes.forEach(a=>{
+    lines.push(a.name);
+    ["simple","composite","single","multi","derived","identifier"].forEach(f=>{
+      lines.push(`${f}: ${document.getElementById(a.id+"_"+f).value||""}`);
+    });
+    lines.push("");
+  });
+
+  lines.push("QUESTION 2: PERFORMER, SONG AND EVENT");
+  DATA.q2_items.forEach((row,i)=>{
+    lines.push(`${row[0]} | Category: ${document.getElementById(`q2_${i}_cat`).value||""} | Symbol: ${document.getElementById(`q2_${i}_sym`).value||""}`);
+  });
+  lines.push("Q2 relationship table:");
+  for(let i=0;i<5;i++){
+    lines.push(`${document.getElementById(`q2rel_${i}_rel`).value||""} | ${document.getElementById(`q2rel_${i}_name`).value||""} | ${document.getElementById(`q2rel_${i}_conn`).value||""} | ${document.getElementById(`q2rel_${i}_note`).value||""}`);
+  }
+  lines.push("Q2 entities/attributes:");
+  lines.push(document.getElementById("q2_entities").value||"");
+  lines.push("Q2 relationships/cardinality:");
+  lines.push(document.getElementById("q2_relationships").value||"");
+  lines.push("");
+
+  lines.push("QUESTION 3: SOCCER TOURNAMENT");
+  lines.push("Entities:");
+  for(let i=0;i<6;i++){
+    lines.push(`${i+1}. ${document.getElementById(`soc_ent_${i}`).value||""} | Key: ${document.getElementById(`soc_key_${i}`).value||""} | Attrs: ${document.getElementById(`soc_attr_${i}`).value||""}`);
+  }
+  lines.push("Relationships:");
+  for(let i=0;i<7;i++){
+    lines.push(`${i+1}. ${document.getElementById(`soc_e1_${i}`).value||""} ${document.getElementById(`soc_rel_${i}`).value||""} ${document.getElementById(`soc_e2_${i}`).value||""} | ${document.getElementById(`soc_conn_${i}`).value||""} | ${document.getElementById(`soc_card_${i}`).value||""}`);
+  }
+  lines.push("Soccer ERD description:");
+  lines.push(document.getElementById("soccer_erd_desc").value||"");
+  lines.push("Assumptions:");
+  lines.push(document.getElementById("soccer_assumptions").value||"");
+  lines.push("");
+
+  lines.push("ERD BUILDER NOTES");
+  lines.push(document.getElementById("builder_notes").value||"");
+
+  lines.push("QUESTION 4 ASSIGNMENT");
+  lines.push("Chosen database: "+(document.getElementById("chosenDb").value||""));
+  for(let i=0;i<5;i++){
+    lines.push(`${i+1}. ${document.getElementById(`assign_ent_${i}`).value||""} | Key: ${document.getElementById(`assign_key_${i}`).value||""} | Attrs: ${document.getElementById(`assign_a1_${i}`).value||""}, ${document.getElementById(`assign_a2_${i}`).value||""}, ${document.getElementById(`assign_a3_${i}`).value||""} | Rel: ${document.getElementById(`assign_rel_${i}`).value||""}`);
+  }
+  lines.push("Assignment ERD:");
+  lines.push(document.getElementById("assign_erd").value||"");
+
+  const blob=new Blob([lines.join("\n")],{type:"text/plain;charset=utf-8"});
+  const a=document.createElement("a");
+  const sid=(document.getElementById("studentId").value||"student").replace(/[^a-z0-9_-]+/gi,"_");
+  a.href=URL.createObjectURL(blob);
+  a.download=`Lab1_ERD_Submission_${sid}.txt`;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function clearSaved(){
+  if(!confirm("Clear all saved answers for this Lab #1 page?"))return;
+  Object.keys(localStorage).forEach(k=>{ if(k.startsWith("lab1_")) localStorage.removeItem(k); });
+  localStorage.removeItem("lab1_canvas");
+  location.reload();
+}
+
+document.addEventListener("DOMContentLoaded",()=>{
+  createConceptArea();
+  createAttributeArea();
+  createQ2Symbols();
+  createQ2RelArea();
+  createSoccerAreas();
+  createAssignmentRows();
+  createChecklist();
+  initSave();
+  updateProgress();
+});
+</script>
+
+<!-- Added for GitHub Pages course portal -->
+<style>
+  .course-portal-actions{position:fixed;left:18px;bottom:18px;z-index:99999;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-family:Arial,Helvetica,sans-serif}
+  .course-portal-actions a{text-decoration:none;background:#0f5b8f;color:#fff;border-radius:999px;padding:9px 13px;font-weight:700;font-size:13px;box-shadow:0 5px 18px rgba(15,23,42,.22)}
+  .course-portal-actions a.secondary{background:#0f766e}
+  @media print{.course-portal-actions{display:none!important}}
+</style>
+<div class="course-portal-actions" aria-label="Course portal actions">
+  <a href="../index.html" title="Back to all labs">All Labs</a>
+  <a class="secondary" href="../submit.html?lab=Lab%201" title="Submit result for Lab 1: Conceptual ER Modeling using ER Diagram">Submit Result</a>
+</div>
+
+</body>
+</html>

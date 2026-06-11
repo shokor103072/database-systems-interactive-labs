@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lab #9 Interactive: SQL SELECT Single Table</title>
+<style>
+    :root {
+        --bg: #f6f8fb;
+        --card: #ffffff;
+        --ink: #1f2937;
+        --muted: #5b677a;
+        --primary: #245b88;
+        --primary2: #1f7a8c;
+        --accent: #e8f4fb;
+        --accent2: #f0f7ee;
+        --warn: #fff7e6;
+        --bad: #ffecec;
+        --good: #ecfdf3;
+        --line: #d9e2ec;
+        --shadow: 0 10px 25px rgba(22, 34, 51, 0.10);
+        --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+        --sans: Inter, Segoe UI, Roboto, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--sans);
+        line-height: 1.45;
+    }
+    header {
+        background: linear-gradient(135deg, #123b5d, #1f7a8c);
+        color: white;
+        padding: 28px 24px 36px;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    header h1 { margin: 0 0 8px; font-size: 30px; }
+    header p { margin: 4px 0; opacity: .94; }
+    .topbar {
+        display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+        margin-top: 18px;
+    }
+    .pill {
+        background: rgba(255,255,255,.14);
+        border: 1px solid rgba(255,255,255,.25);
+        border-radius: 999px;
+        padding: 8px 12px;
+        font-size: 14px;
+    }
+    nav {
+        position: sticky; top: 0; z-index: 10;
+        background: #ffffffcc; backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--line);
+    }
+    nav .wrap { display: flex; gap: 8px; overflow-x: auto; padding: 10px 12px; }
+    nav a {
+        white-space: nowrap; text-decoration: none; color: var(--primary);
+        border: 1px solid var(--line); background: white; border-radius: 999px;
+        padding: 8px 12px; font-weight: 650; font-size: 14px;
+    }
+    nav a:hover { background: var(--accent); }
+    main { padding: 22px 12px 60px; }
+    section.card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 22px;
+        margin: 18px auto;
+        box-shadow: var(--shadow);
+    }
+    h2 { color: var(--primary); margin: 0 0 14px; }
+    h3 { color: #24435c; margin: 18px 0 8px; }
+    h4 { margin: 12px 0 8px; }
+    .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 880px) { .grid2, .grid3, .grid4 { grid-template-columns: 1fr; } }
+    .mini-card {
+        background: #fbfdff; border: 1px solid var(--line); border-radius: 12px; padding: 14px;
+    }
+    .info {
+        background: var(--accent); border-left: 5px solid var(--primary2);
+        padding: 12px 14px; border-radius: 10px; margin: 12px 0;
+    }
+    .warning {
+        background: var(--warn); border-left: 5px solid #e59e00;
+        padding: 12px 14px; border-radius: 10px; margin: 12px 0;
+    }
+    .good {
+        background: var(--good); border-left: 5px solid #27a55b;
+        padding: 12px 14px; border-radius: 10px; margin: 12px 0;
+    }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 14px; }
+    th, td { border: 1px solid var(--line); padding: 9px; vertical-align: top; }
+    th { background: #dcecf6; text-align: left; color: #1e3a56; }
+    code, pre { font-family: var(--mono); }
+    pre {
+        background: #0b1220; color: #e8f3ff; padding: 14px; border-radius: 12px;
+        overflow-x: auto; font-size: 13px; white-space: pre-wrap;
+    }
+    .inline-code {
+        font-family: var(--mono); background: #eef4f8; padding: 2px 5px; border-radius: 5px;
+    }
+    input[type="text"], textarea, select {
+        width: 100%;
+        border: 1px solid #cbd5e1;
+        border-radius: 9px;
+        padding: 9px 10px;
+        font-family: var(--sans);
+        font-size: 14px;
+        background: white;
+    }
+    textarea.sql { min-height: 120px; font-family: var(--mono); }
+    textarea.small { min-height: 70px; }
+    textarea.tiny { min-height: 48px; }
+    label { font-weight: 700; color: #334155; display: block; margin: 8px 0 5px; }
+    .btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    button {
+        border: none; border-radius: 10px;
+        padding: 9px 12px; cursor: pointer; font-weight: 700;
+        background: var(--primary); color: white;
+    }
+    button.secondary { background: #64748b; }
+    button.hint { background: #0f766e; }
+    button.solution { background: #7c3aed; }
+    button.danger { background: #b42318; }
+    button.light { background: #e2e8f0; color: #111827; }
+    button:hover { filter: brightness(.96); transform: translateY(-1px); }
+    .feedback {
+        margin-top: 8px; padding: 10px 12px; border-radius: 10px; display: none;
+    }
+    .feedback.ok { background: var(--good); border: 1px solid #bbf7d0; display: block; }
+    .feedback.no { background: var(--bad); border: 1px solid #fecaca; display: block; }
+    .hintBox, .solutionBox, .sampleBox {
+        display: none; margin-top: 10px; border-radius: 10px; padding: 12px;
+        border: 1px solid var(--line);
+    }
+    .hintBox { background: #ecfeff; }
+    .solutionBox { background: #f5f3ff; }
+    .sampleBox { background: #f8fafc; }
+    .progressOuter {
+        width: 100%; background: rgba(255,255,255,.25); border-radius: 999px; height: 16px;
+        overflow: hidden; border: 1px solid rgba(255,255,255,.3);
+    }
+    .progressInner { height: 100%; width: 0%; background: #c7f9cc; transition: width .3s; }
+    .progressText { font-size: 13px; margin-top: 4px; }
+    .exercise {
+        border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin: 14px 0;
+        background: #ffffff;
+    }
+    .exercise-title {
+        display: flex; justify-content: space-between; gap: 12px; align-items: center;
+        border-bottom: 1px dashed var(--line); padding-bottom: 8px; margin-bottom: 10px;
+    }
+    .tag {
+        display: inline-block; padding: 4px 8px; border-radius: 999px; background: #eef4f8;
+        font-size: 12px; font-weight: 800; color: #39556d;
+    }
+    .ra {
+        font-family: "Cambria Math", Georgia, serif; font-size: 17px;
+        background: #f1f5f9; padding: 10px; border-radius: 10px; margin: 8px 0;
+    }
+    .schema {
+        background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+        font-family: var(--mono); line-height: 1.7;
+    }
+    .checklist label {
+        display: flex; align-items: flex-start; gap: 8px; font-weight: 500;
+        border-bottom: 1px solid #eef2f7; padding: 8px 0; margin: 0;
+    }
+    .footer-actions {
+        position: sticky; bottom: 0; background: #ffffffee; backdrop-filter: blur(8px);
+        border-top: 1px solid var(--line); padding: 10px; z-index: 20;
+    }
+    .footer-actions .wrap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .muted { color: var(--muted); }
+    .two-col-table td:first-child { width: 30%; font-weight: 700; background: #fbfdff; }
+    .hidden { display: none !important; }
+    .kbd { font-family: var(--mono); border: 1px solid #cbd5e1; border-bottom-width: 2px; background:#fff; padding:2px 5px; border-radius:5px; }
+    @media print {
+        nav, .footer-actions, button { display: none !important; }
+        section.card { box-shadow: none; page-break-inside: avoid; }
+        body { background: white; }
+        .hintBox, .solutionBox, .sampleBox { display: block !important; }
+    }
+</style>
+</head>
+<body>
+<header>
+    <div class="wrap">
+        <h1>LAB #9 Interactive Practical: SQL SELECT Statement – Single Table</h1>
+        <p><strong>TEB1143 Database Systems</strong> | Learn by doing: translate relational algebra into SQL SELECT queries.</p>
+        <p>This interactive lab is designed for students to practise, check, correct, export, and submit their answers.</p>
+        <div class="topbar">
+            <div style="flex:1; min-width:260px;">
+                <div class="progressOuter"><div class="progressInner" id="progressInner"></div></div>
+                <div class="progressText" id="progressText">Progress: 0%</div>
+            </div>
+            <div class="pill">Auto-save: ON</div>
+            <div class="pill">Use Chrome / Edge / Firefox</div>
+        </div>
+    </div>
+</header>
+
+<nav>
+    <div class="wrap">
+        <a href="#student">Student Info</a>
+        <a href="#learn">Learn</a>
+        <a href="#warmup">Warm-up</a>
+        <a href="#schema">Schema</a>
+        <a href="#ra">RA → SQL</a>
+        <a href="#requests">Requests → SQL</a>
+        <a href="#execute">Execute</a>
+        <a href="#debug">Debug</a>
+        <a href="#assignment">Assignment</a>
+        <a href="#submit">Submit</a>
+    </div>
+</nav>
+
+<main class="wrap">
+
+<section class="card" id="student">
+    <h2>Student Details</h2>
+    <div class="grid4">
+        <div><label>Student Name</label><input id="studentName" type="text" data-save /></div>
+        <div><label>Student ID</label><input id="studentId" type="text" data-save /></div>
+        <div><label>Lab Group</label><input id="labGroup" type="text" data-save /></div>
+        <div><label>Date</label><input id="labDate" type="text" data-save placeholder="e.g., 9/6/2026" /></div>
+    </div>
+    <div class="info">
+        <strong>Learning outcomes:</strong> By the end of this lab, students should be able to issue SQL SELECT queries from a single table, translate projection/selection/count expressions into SQL, use WHERE, DISTINCT, LIKE, BETWEEN, COUNT, GROUP BY, and state each query request in plain English.
+    </div>
+</section>
+
+<section class="card" id="learn">
+    <h2>1. Learn the SQL SELECT Tools</h2>
+    <p>Use this section as your quick reference before attempting the activities.</p>
+    <div class="grid2">
+        <div class="mini-card">
+            <h3>Basic SELECT</h3>
+            <pre>SELECT column1, column2
+FROM tableName;</pre>
+            <p>Use this when you only need specific columns.</p>
+        </div>
+        <div class="mini-card">
+            <h3>Filtering Rows</h3>
+            <pre>SELECT *
+FROM ARTIST
+WHERE aCountry = 'Italy';</pre>
+            <p><span class="inline-code">WHERE</span> is equivalent to relational algebra selection <span class="inline-code">σ</span>.</p>
+        </div>
+        <div class="mini-card">
+            <h3>Pattern Matching</h3>
+            <pre>SELECT aCountry
+FROM ARTIST
+WHERE aCountry LIKE 'A%';</pre>
+            <p><span class="inline-code">A%</span> means the value begins with A.</p>
+        </div>
+        <div class="mini-card">
+            <h3>Aggregation and Grouping</h3>
+            <pre>SELECT eCode, COUNT(aoID)
+FROM ARTEXHIBITED
+GROUP BY eCode;</pre>
+            <p>Every non-aggregated column in SELECT must be in GROUP BY.</p>
+        </div>
+    </div>
+
+    <h3>Relational Algebra Translation Guide</h3>
+    <table>
+        <thead><tr><th>Relational Algebra</th><th>SQL Meaning</th><th>Example</th></tr></thead>
+        <tbody>
+            <tr><td>π column(s)</td><td>Projection: choose columns</td><td><code>SELECT aName, aCountry</code></td></tr>
+            <tr><td>σ condition</td><td>Selection: filter rows</td><td><code>WHERE aoType &lt;&gt; 'Painting'</code></td></tr>
+            <tr><td>π with duplicates removed</td><td>Use DISTINCT where suitable</td><td><code>SELECT DISTINCT aCountry</code></td></tr>
+            <tr><td>between 5 to 10 inclusive</td><td>Use BETWEEN</td><td><code>WHERE boothNo BETWEEN 5 AND 10</code></td></tr>
+            <tr><td>begins with A</td><td>Use LIKE</td><td><code>WHERE aCountry LIKE 'A%'</code></td></tr>
+            <tr><td>ℱ count(...)</td><td>Use COUNT()</td><td><code>SELECT COUNT(aoID)</code></td></tr>
+            <tr><td>eCode ℱ count(...)</td><td>Use GROUP BY</td><td><code>GROUP BY eCode</code></td></tr>
+        </tbody>
+    </table>
+
+    <div class="warning">
+        <strong>Important DBMS note:</strong> Date syntax differs. Oracle supports <code>DATE '2020-10-23'</code>; MySQL commonly accepts <code>'2020-10-23'</code>. Keep the same logic and adjust date syntax to your lab software.
+    </div>
+</section>
+
+<section class="card" id="warmup">
+    <h2>2. Warm-Up Activity: Match the SQL Feature to the Task</h2>
+    <p>Choose the best SQL feature/statement. Then click <strong>Check Warm-Up</strong>.</p>
+    <div id="warmupArea"></div>
+    <div class="btns">
+        <button onclick="checkWarmup()">Check Warm-Up</button>
+        <button class="solution" onclick="toggle('warmupSolutions')">View Warm-Up Answers</button>
+    </div>
+    <div id="warmupFeedback" class="feedback"></div>
+    <div id="warmupSolutions" class="solutionBox"></div>
+</section>
+
+<section class="card" id="schema">
+    <h2>3. Main Lab Exercise 1: Art Exhibition Schema</h2>
+    <p>This lab focuses on <strong>single-table SELECT queries</strong>. Do not use joins unless your tutor instructs otherwise.</p>
+    <div class="schema">
+LOCATION(lCode, lName, lAddress)<br>
+ARTIST(aID, aName, aCountry)<br>
+EXHIBITION(eCode, eName)<br>
+EXHIBITIONLOCDATE(eCode, lCode, eStartDate, eEndDate)<br>
+ARTOBJECT(aoID, aoName, aoType, aID)<br>
+ARTEXHIBITED(eCode, lCode, aoID, boothNo)
+    </div>
+
+    <h3>Activity A: Understand the Tables</h3>
+    <p>Complete the table. This helps you choose the correct table before writing SQL.</p>
+    <table>
+        <thead><tr><th>Table</th><th>Important attributes</th><th>What data does it store?</th><th>Possible single-table question</th><th>Actions</th></tr></thead>
+        <tbody>
+            <tr>
+                <td><strong>LOCATION</strong></td>
+                <td>lCode, lName, lAddress</td>
+                <td><textarea class="tiny" id="schema_LOCATION_store" data-save placeholder="Write what this table stores..."></textarea></td>
+                <td><textarea class="tiny" id="schema_LOCATION_q" data-save placeholder="Write one question answerable from this table..."></textarea></td>
+                <td><button class="hint" onclick="showSchemaHint('LOCATION')">Hint</button></td>
+            </tr><tr>
+                <td><strong>ARTIST</strong></td>
+                <td>aID, aName, aCountry</td>
+                <td><textarea class="tiny" id="schema_ARTIST_store" data-save placeholder="Write what this table stores..."></textarea></td>
+                <td><textarea class="tiny" id="schema_ARTIST_q" data-save placeholder="Write one question answerable from this table..."></textarea></td>
+                <td><button class="hint" onclick="showSchemaHint('ARTIST')">Hint</button></td>
+            </tr><tr>
+                <td><strong>EXHIBITION</strong></td>
+                <td>eCode, eName</td>
+                <td><textarea class="tiny" id="schema_EXHIBITION_store" data-save placeholder="Write what this table stores..."></textarea></td>
+                <td><textarea class="tiny" id="schema_EXHIBITION_q" data-save placeholder="Write one question answerable from this table..."></textarea></td>
+                <td><button class="hint" onclick="showSchemaHint('EXHIBITION')">Hint</button></td>
+            </tr><tr>
+                <td><strong>EXHIBITIONLOCDATE</strong></td>
+                <td>eCode, lCode, eStartDate, eEndDate</td>
+                <td><textarea class="tiny" id="schema_EXHIBITIONLOCDATE_store" data-save placeholder="Write what this table stores..."></textarea></td>
+                <td><textarea class="tiny" id="schema_EXHIBITIONLOCDATE_q" data-save placeholder="Write one question answerable from this table..."></textarea></td>
+                <td><button class="hint" onclick="showSchemaHint('EXHIBITIONLOCDATE')">Hint</button></td>
+            </tr><tr>
+                <td><strong>ARTOBJECT</strong></td>
+                <td>aoID, aoName, aoType, aID</td>
+                <td><textarea class="tiny" id="schema_ARTOBJECT_store" data-save placeholder="Write what this table stores..."></textarea></td>
+                <td><textarea class="tiny" id="schema_ARTOBJECT_q" data-save placeholder="Write one question answerable from this table..."></textarea></td>
+                <td><button class="hint" onclick="showSchemaHint('ARTOBJECT')">Hint</button></td>
+            </tr><tr>
+                <td><strong>ARTEXHIBITED</strong></td>
+                <td>eCode, lCode, aoID, boothNo</td>
+                <td><textarea class="tiny" id="schema_ARTEXHIBITED_store" data-save placeholder="Write what this table stores..."></textarea></td>
+                <td><textarea class="tiny" id="schema_ARTEXHIBITED_q" data-save placeholder="Write one question answerable from this table..."></textarea></td>
+                <td><button class="hint" onclick="showSchemaHint('ARTEXHIBITED')">Hint</button></td>
+            </tr>
+        </tbody>
+    </table>
+    <div id="schemaHint" class="hintBox"></div>
+</section>
+
+<section class="card" id="ra">
+    <h2>4. Activity B: Translate Relational Algebra to SQL and State the Query Request</h2>
+    <p>For each expression, write: <strong>plain-English request</strong>, <strong>equivalent SQL SELECT</strong>, and <strong>execution notes/output</strong>.</p>
+    <div class="info">
+        Working method: identify the table → identify projection columns → identify selection condition → decide whether DISTINCT, COUNT, or GROUP BY is needed → write SQL.
+    </div>
+    <div id="raArea"></div>
+</section>
+
+<section class="card" id="requests">
+    <h2>5. Activity C: Write SELECT Statements for Plain-English Requests</h2>
+    <p>Now the request is given in English. You must choose the table, SQL feature, and final SELECT statement.</p>
+    <div id="plainArea"></div>
+</section>
+
+<section class="card" id="execute">
+    <h2>6. Activity D: Execute and Record Results</h2>
+    <p>Run each SQL query in your SQL environment. If you do not have data, record expected output columns and explain why no rows appear.</p>
+    <table>
+        <thead><tr><th>Query no.</th><th>Expected output column(s)</th><th>Rows returned</th><th>Error message, if any</th><th>Correction made</th></tr></thead>
+        <tbody>
+            <tr>
+                <td><strong>1a</strong></td>
+                <td><input type="text" id="exec_1a_cols" data-save /></td>
+                <td><input type="text" id="exec_1a_rows" data-save /></td>
+                <td><textarea class="tiny" id="exec_1a_err" data-save></textarea></td>
+                <td><textarea class="tiny" id="exec_1a_fix" data-save></textarea></td>
+            </tr><tr>
+                <td><strong>1b</strong></td>
+                <td><input type="text" id="exec_1b_cols" data-save /></td>
+                <td><input type="text" id="exec_1b_rows" data-save /></td>
+                <td><textarea class="tiny" id="exec_1b_err" data-save></textarea></td>
+                <td><textarea class="tiny" id="exec_1b_fix" data-save></textarea></td>
+            </tr><tr>
+                <td><strong>1c</strong></td>
+                <td><input type="text" id="exec_1c_cols" data-save /></td>
+                <td><input type="text" id="exec_1c_rows" data-save /></td>
+                <td><textarea class="tiny" id="exec_1c_err" data-save></textarea></td>
+                <td><textarea class="tiny" id="exec_1c_fix" data-save></textarea></td>
+            </tr><tr>
+                <td><strong>1e</strong></td>
+                <td><input type="text" id="exec_1e_cols" data-save /></td>
+                <td><input type="text" id="exec_1e_rows" data-save /></td>
+                <td><textarea class="tiny" id="exec_1e_err" data-save></textarea></td>
+                <td><textarea class="tiny" id="exec_1e_fix" data-save></textarea></td>
+            </tr><tr>
+                <td><strong>1f</strong></td>
+                <td><input type="text" id="exec_1f_cols" data-save /></td>
+                <td><input type="text" id="exec_1f_rows" data-save /></td>
+                <td><textarea class="tiny" id="exec_1f_err" data-save></textarea></td>
+                <td><textarea class="tiny" id="exec_1f_fix" data-save></textarea></td>
+            </tr><tr>
+                <td><strong>1g</strong></td>
+                <td><input type="text" id="exec_1g_cols" data-save /></td>
+                <td><input type="text" id="exec_1g_rows" data-save /></td>
+                <td><textarea class="tiny" id="exec_1g_err" data-save></textarea></td>
+                <td><textarea class="tiny" id="exec_1g_fix" data-save></textarea></td>
+            </tr><tr>
+                <td><strong>1h</strong></td>
+                <td><input type="text" id="exec_1h_cols" data-save /></td>
+                <td><input type="text" id="exec_1h_rows" data-save /></td>
+                <td><textarea class="tiny" id="exec_1h_err" data-save></textarea></td>
+                <td><textarea class="tiny" id="exec_1h_fix" data-save></textarea></td>
+            </tr><tr>
+                <td><strong>2a</strong></td>
+                <td><input type="text" id="exec_2a_cols" data-save /></td>
+                <td><input type="text" id="exec_2a_rows" data-save /></td>
+                <td><textarea class="tiny" id="exec_2a_err" data-save></textarea></td>
+                <td><textarea class="tiny" id="exec_2a_fix" data-save></textarea></td>
+            </tr><tr>
+                <td><strong>2b</strong></td>
+                <td><input type="text" id="exec_2b_cols" data-save /></td>
+                <td><input type="text" id="exec_2b_rows" data-save /></td>
+                <td><textarea class="tiny" id="exec_2b_err" data-save></textarea></td>
+                <td><textarea class="tiny" id="exec_2b_fix" data-save></textarea></td>
+            </tr><tr>
+                <td><strong>2c</strong></td>
+                <td><input type="text" id="exec_2c_cols" data-save /></td>
+                <td><input type="text" id="exec_2c_rows" data-save /></td>
+                <td><textarea class="tiny" id="exec_2c_err" data-save></textarea></td>
+                <td><textarea class="tiny" id="exec_2c_fix" data-save></textarea></td>
+            </tr><tr>
+                <td><strong>2e</strong></td>
+                <td><input type="text" id="exec_2e_cols" data-save /></td>
+                <td><input type="text" id="exec_2e_rows" data-save /></td>
+                <td><textarea class="tiny" id="exec_2e_err" data-save></textarea></td>
+                <td><textarea class="tiny" id="exec_2e_fix" data-save></textarea></td>
+            </tr><tr>
+                <td><strong>2f</strong></td>
+                <td><input type="text" id="exec_2f_cols" data-save /></td>
+                <td><input type="text" id="exec_2f_rows" data-save /></td>
+                <td><textarea class="tiny" id="exec_2f_err" data-save></textarea></td>
+                <td><textarea class="tiny" id="exec_2f_fix" data-save></textarea></td>
+            </tr>
+        </tbody>
+    </table>
+</section>
+
+<section class="card" id="debug">
+    <h2>7. Activity E: Debug the SELECT Statements</h2>
+    <p>Find the mistake, correct the SQL, and check your answer.</p>
+    <div id="debugArea"></div>
+</section>
+
+<section class="card" id="assignment">
+    <h2>8. Lab Assignment: Property Database Query Formulation</h2>
+    <p>Formulate and submit query requests on the PROPERTY database used in lecture. Your submission must include your student ID.</p>
+    <div class="grid2">
+        <div class="exercise">
+            <div class="exercise-title"><h3>Assignment A: Pattern Matching Query</h3><span class="tag">LIKE</span></div>
+            <label>Your plain-English query request</label>
+            <textarea class="small" id="assign_like_req" data-save placeholder="Example: List all clients whose first name begins with A."></textarea>
+            <label>Your SQL SELECT statement</label>
+            <textarea class="sql" id="assign_like_sql" data-save placeholder="SELECT clientNo, fName, lName&#10;FROM Client&#10;WHERE fName LIKE 'A%';"></textarea>
+            <label>Brief explanation of SQL feature used</label>
+            <textarea class="small" id="assign_like_exp" data-save placeholder="This uses LIKE for pattern matching."></textarea>
+            <div class="btns">
+                <button onclick="checkAssignment('like')">Check Pattern Query</button>
+                <button class="hint" onclick="toggle('assignLikeHint')">Hint</button>
+                <button class="solution" onclick="toggle('assignLikeSamples')">View Sample Answers</button>
+            </div>
+            <div id="assign_like_feedback" class="feedback"></div>
+            <div id="assignLikeHint" class="hintBox">Use <code>LIKE</code> with <code>%</code>. Examples: <code>fName LIKE 'A%'</code> means begins with A; <code>street LIKE '%Rd%'</code> means contains Rd.</div>
+            <div id="assignLikeSamples" class="solutionBox"><pre>-- Sample 1
+SELECT clientNo, fName, lName
+FROM Client
+WHERE fName LIKE 'A%';
+
+-- Sample 2
+SELECT propertyNo, street, city
+FROM PropertyForRent
+WHERE street LIKE '%Rd%';</pre></div>
+        </div>
+
+        <div class="exercise">
+            <div class="exercise-title"><h3>Assignment B: Aggregate Function Query</h3><span class="tag">COUNT / AVG / SUM / MIN / MAX</span></div>
+            <label>Your plain-English query request</label>
+            <textarea class="small" id="assign_agg_req" data-save placeholder="Example: Display the average rent for each property type."></textarea>
+            <label>Your SQL SELECT statement</label>
+            <textarea class="sql" id="assign_agg_sql" data-save placeholder="SELECT type, AVG(rent) AS averageRent&#10;FROM PropertyForRent&#10;GROUP BY type;"></textarea>
+            <label>Brief explanation of SQL feature used</label>
+            <textarea class="small" id="assign_agg_exp" data-save placeholder="This uses AVG and GROUP BY to calculate average rent per type."></textarea>
+            <div class="btns">
+                <button onclick="checkAssignment('agg')">Check Aggregate Query</button>
+                <button class="hint" onclick="toggle('assignAggHint')">Hint</button>
+                <button class="solution" onclick="toggle('assignAggSamples')">View Sample Answers</button>
+            </div>
+            <div id="assign_agg_feedback" class="feedback"></div>
+            <div id="assignAggHint" class="hintBox">Use an aggregate function such as <code>COUNT(*)</code>, <code>AVG(rent)</code>, <code>MAX(rent)</code>, or <code>MIN(rent)</code>. Use <code>GROUP BY</code> if you want separate results per category.</div>
+            <div id="assignAggSamples" class="solutionBox"><pre>-- Sample 1
+SELECT COUNT(*) AS totalProperties
+FROM PropertyForRent;
+
+-- Sample 2
+SELECT type, AVG(rent) AS averageRent
+FROM PropertyForRent
+GROUP BY type;</pre></div>
+        </div>
+    </div>
+</section>
+
+<section class="card" id="submit">
+    <h2>9. Lab Submission Checklist and Rubric</h2>
+    <div class="grid2">
+        <div>
+            <h3>Checklist</h3>
+            <div class="checklist">
+                <label><input type="checkbox" id="chk_1" data-save /> Student name, student ID, lab group, and date are filled in.</label><label><input type="checkbox" id="chk_2" data-save /> Warm-up activity completed.</label><label><input type="checkbox" id="chk_3" data-save /> Art exhibition schema understanding table completed.</label><label><input type="checkbox" id="chk_4" data-save /> Relational algebra expressions converted into SQL SELECT statements.</label><label><input type="checkbox" id="chk_5" data-save /> Plain-English query requests stated for each expression.</label><label><input type="checkbox" id="chk_6" data-save /> Execution result/output notes recorded.</label><label><input type="checkbox" id="chk_7" data-save /> Debugging activity completed.</label><label><input type="checkbox" id="chk_8" data-save /> Property database assignment includes pattern matching and aggregate function queries.</label>
+            </div>
+        </div>
+        <div>
+            <h3>Marking Rubric</h3>
+            <table>
+                <thead><tr><th>Criteria</th><th>Marks</th></tr></thead>
+                <tbody>
+                    <tr><td>Understanding of SELECT syntax</td><td>20</td></tr>
+                    <tr><td>Relational algebra translation</td><td>25</td></tr>
+                    <tr><td>Plain-English query requests</td><td>15</td></tr>
+                    <tr><td>Execution and debugging</td><td>15</td></tr>
+                    <tr><td>Property database assignment</td><td>20</td></tr>
+                    <tr><td>Presentation and submission</td><td>5</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="good">
+        <strong>Before submitting:</strong> Click <strong>Export Answers</strong> to download a text copy of your work, or click <strong>Print / Save as PDF</strong>.
+    </div>
+</section>
+
+</main>
+
+<div class="footer-actions">
+    <div class="wrap">
+        <div class="muted"><strong>Lab #9 SQL SELECT Single Table</strong> — answers are saved in this browser.</div>
+        <div class="btns" style="margin:0;">
+            <button onclick="exportAnswers()">Export Answers</button>
+            <button class="secondary" onclick="window.print()">Print / Save as PDF</button>
+            <button class="danger" onclick="clearSaved()">Clear Saved Answers</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const LAB_DATA = {"warmup": [{"task": "Display only aName and aCountry from ARTIST.", "answer": "SELECT aName, aCountry FROM ARTIST;", "key": "select columns"}, {"task": "Display art objects that are not paintings.", "answer": "WHERE aoType <> 'Painting'", "key": "where not equal"}, {"task": "Find booths numbered from 5 to 10 inclusive.", "answer": "WHERE boothNo BETWEEN 5 AND 10", "key": "between"}, {"task": "Find countries that begin with the letter A.", "answer": "WHERE aCountry LIKE 'A%'", "key": "like"}, {"task": "Count the number of exhibited art objects.", "answer": "SELECT COUNT(aoID) FROM ARTEXHIBITED;", "key": "count"}, {"task": "Count art objects separately for each exhibition code.", "answer": "GROUP BY eCode", "key": "group by"}, {"task": "Avoid duplicate artist countries in the output.", "answer": "SELECT DISTINCT aCountry ...", "key": "distinct"}, {"task": "Find rows where aCountry is unknown.", "answer": "WHERE aCountry IS NULL", "key": "is null"}], "ra": [{"id": "1a", "title": "Exercise 1(a)", "ra": "π aName, aCountry (ARTIST)", "request": "List the names of artists and their countries.", "sql": "SELECT aName, aCountry\nFROM ARTIST;", "hint": "π means projection, so choose the columns after π. The table name is inside the brackets.", "columns": ["aName", "aCountry"], "check": {"required": ["select", "aname", "acountry", "from", "artist"], "oneOf": []}}, {"id": "1b", "title": "Exercise 1(b)", "ra": "π aoName (σ aoType <> 'Painting' (ARTOBJECT))", "request": "List the names of art objects that are not paintings.", "sql": "SELECT aoName\nFROM ARTOBJECT\nWHERE aoType <> 'Painting';", "hint": "Read inside first: σ filters rows where aoType is not Painting. Then π keeps only aoName.", "columns": ["aoName"], "check": {"required": ["select", "aoname", "from", "artobject", "where", "aotype", "painting"], "oneOf": [["<>", "!="]]}}, {"id": "1c", "title": "Exercise 1(c)", "ra": "π eCode, lCode, aoID (σ boothNo BETWEEN 5 AND 10 inclusive (ARTEXHIBITED))", "request": "List exhibition code, location code, and art object ID for artworks displayed at booth numbers from 5 to 10.", "sql": "SELECT eCode, lCode, aoID\nFROM ARTEXHIBITED\nWHERE boothNo BETWEEN 5 AND 10;", "hint": "BETWEEN is inclusive, so it includes booth 5 and booth 10.", "columns": ["eCode", "lCode", "aoID"], "check": {"required": ["select", "ecode", "lcode", "aoid", "from", "artexhibited", "where", "boothno", "between", "5", "10"], "oneOf": []}}, {"id": "1e", "title": "Exercise 1(e)", "ra": "π aCountry (σ aCountry begins with letter 'A' (ARTIST))", "request": "List artist countries that begin with the letter A.", "sql": "SELECT DISTINCT aCountry\nFROM ARTIST\nWHERE aCountry LIKE 'A%';", "hint": "Use LIKE for pattern matching. A% means starts with A. DISTINCT is useful because projection removes duplicate rows.", "columns": ["aCountry"], "check": {"required": ["select", "acountry", "from", "artist", "where", "acountry", "like", "a%"], "oneOf": []}}, {"id": "1f", "title": "Exercise 1(f)", "ra": "π lCode (σ eStartDate >= '23-OCT-2020' AND eEndDate < '31-DEC-2020' (EXHIBITIONLOCDATE))", "request": "List location codes for exhibitions that started on or after 23 Oct 2020 and ended before 31 Dec 2020.", "sql": "SELECT lCode\nFROM EXHIBITIONLOCDATE\nWHERE eStartDate >= DATE '2020-10-23'\n  AND eEndDate < DATE '2020-12-31';\n\n-- MySQL alternative:\n-- WHERE eStartDate >= '2020-10-23'\n--   AND eEndDate < '2020-12-31';", "hint": "Use WHERE with two conditions joined by AND. Date literal syntax depends on the DBMS.", "columns": ["lCode"], "check": {"required": ["select", "lcode", "from", "exhibitionlocdate", "where", "estartdate", ">=", "eenddate", "<"], "oneOf": [["2020-10-23", "23-oct-2020"], ["2020-12-31", "31-dec-2020"]]}}, {"id": "1g", "title": "Exercise 1(g)", "ra": "ℱ count(aoID) (ARTEXHIBITED)", "request": "Display the total number of art-object exhibition records.", "sql": "SELECT COUNT(aoID) AS totalArtObjectsExhibited\nFROM ARTEXHIBITED;", "hint": "There is no grouping column, so use COUNT only.", "columns": ["totalArtObjectsExhibited"], "check": {"required": ["select", "count", "aoid", "from", "artexhibited"], "oneOf": []}}, {"id": "1h", "title": "Exercise 1(h)", "ra": "eCode ℱ count(aoID) (ARTEXHIBITED)", "request": "Display the number of art objects exhibited for each exhibition code.", "sql": "SELECT eCode, COUNT(aoID) AS totalArtObjects\nFROM ARTEXHIBITED\nGROUP BY eCode;", "hint": "Because eCode appears with COUNT, eCode must appear in GROUP BY.", "columns": ["eCode", "totalArtObjects"], "check": {"required": ["select", "ecode", "count", "aoid", "from", "artexhibited", "group", "by", "ecode"], "oneOf": []}}], "plain": [{"id": "2a", "request": "Display start date and end date of all exhibitions.", "sql": "SELECT eStartDate, eEndDate\nFROM EXHIBITIONLOCDATE;", "hint": "Both columns are in EXHIBITIONLOCDATE. No WHERE condition is required.", "target": "EXHIBITIONLOCDATE", "feature": "SELECT columns", "check": {"required": ["select", "estartdate", "eenddate", "from", "exhibitionlocdate"], "oneOf": []}}, {"id": "2b", "request": "Display ID of artists who had produced paintings.", "sql": "SELECT DISTINCT aID\nFROM ARTOBJECT\nWHERE aoType = 'Painting';", "hint": "The artist ID is stored in ARTOBJECT. Use WHERE aoType = 'Painting'. DISTINCT avoids repeated artist IDs.", "target": "ARTOBJECT", "feature": "WHERE + DISTINCT", "check": {"required": ["select", "aid", "from", "artobject", "where", "aotype", "painting"], "oneOf": []}}, {"id": "2c", "request": "List the exhibition codes which were/will be exhibited at location L001.", "sql": "SELECT DISTINCT eCode\nFROM EXHIBITIONLOCDATE\nWHERE lCode = 'L001';", "hint": "The table EXHIBITIONLOCDATE connects exhibition codes with location codes.", "target": "EXHIBITIONLOCDATE", "feature": "WHERE + DISTINCT", "check": {"required": ["select", "ecode", "from", "exhibitionlocdate", "where", "lcode", "l001"], "oneOf": []}}, {"id": "2e", "request": "Display the number of artworks which are paintings.", "sql": "SELECT COUNT(*) AS numberOfPaintings\nFROM ARTOBJECT\nWHERE aoType = 'Painting';", "hint": "Use COUNT and a WHERE condition on aoType.", "target": "ARTOBJECT", "feature": "COUNT + WHERE", "check": {"required": ["select", "count", "from", "artobject", "where", "aotype", "painting"], "oneOf": []}}, {"id": "2f", "request": "Display the number of times each art object has been/will be exhibited.", "sql": "SELECT aoID, COUNT(*) AS timesExhibited\nFROM ARTEXHIBITED\nGROUP BY aoID;", "hint": "Each row in ARTEXHIBITED represents an art object being exhibited. Group by aoID.", "target": "ARTEXHIBITED", "feature": "COUNT + GROUP BY", "check": {"required": ["select", "aoid", "count", "from", "artexhibited", "group", "by", "aoid"], "oneOf": []}}], "debugs": [{"id": "d1", "bad": "SELECT aName aCountry FROM ARTIST;", "wrong": "Missing comma between selected columns. Some DBMSs may treat aCountry as an alias.", "fix": "SELECT aName, aCountry\nFROM ARTIST;", "hint": "Check the SELECT list. Two columns need a comma.", "check": {"required": ["select", "aname", "acountry", "from", "artist"], "oneOf": []}}, {"id": "d2", "bad": "SELECT aoName FROM ARTOBJECT WHERE aoType = NULL;", "wrong": "NULL cannot be tested with =. Use IS NULL.", "fix": "SELECT aoName\nFROM ARTOBJECT\nWHERE aoType IS NULL;", "hint": "NULL means unknown/missing. SQL uses IS NULL.", "check": {"required": ["select", "aoname", "from", "artobject", "where", "aotype", "is", "null"], "oneOf": []}}, {"id": "d3", "bad": "SELECT eCode COUNT(aoID) FROM ARTEXHIBITED;", "wrong": "Missing comma after eCode and missing GROUP BY for eCode.", "fix": "SELECT eCode, COUNT(aoID)\nFROM ARTEXHIBITED\nGROUP BY eCode;", "hint": "When you select eCode with COUNT, eCode must be grouped.", "check": {"required": ["select", "ecode", "count", "aoid", "from", "artexhibited", "group", "by", "ecode"], "oneOf": []}}, {"id": "d4", "bad": "SELECT lCode FROM EXHIBITIONLOCDATE WHERE eStartDate >= 23-OCT-2020;", "wrong": "The date value is not written as a valid SQL string/date literal.", "fix": "SELECT lCode\nFROM EXHIBITIONLOCDATE\nWHERE eStartDate >= DATE '2020-10-23';\n\n-- MySQL alternative:\n-- WHERE eStartDate >= '2020-10-23';", "hint": "Dates need quotes or a DBMS-supported DATE literal.", "check": {"required": ["select", "lcode", "from", "exhibitionlocdate", "where", "estartdate", ">="], "oneOf": [["2020-10-23", "23-oct-2020"]]}}, {"id": "d5", "bad": "SELECT aCountry FROM ARTIST WHERE aCountry LIKE A%;", "wrong": "The pattern must be inside quotation marks.", "fix": "SELECT aCountry\nFROM ARTIST\nWHERE aCountry LIKE 'A%';", "hint": "Text and pattern values must be quoted.", "check": {"required": ["select", "acountry", "from", "artist", "where", "acountry", "like", "a%"], "oneOf": []}}]};
+
+const schemaHints = {
+    LOCATION: "Stores location code, location name, and location address. Example question: list all location names.",
+    ARTIST: "Stores artist ID, artist name, and artist country. Example question: list Italian artists or countries beginning with A.",
+    EXHIBITION: "Stores exhibition code and exhibition name. Example question: list exhibition names.",
+    EXHIBITIONLOCDATE: "Stores which exhibition is shown at which location and the start/end date. Example question: list exhibitions at L001.",
+    ARTOBJECT: "Stores art object ID, name, type, and producing artist ID. Example question: list paintings or non-paintings.",
+    ARTEXHIBITED: "Stores art objects exhibited in exhibitions/locations and their booth number. Example question: count objects per exhibition."
+};
+
+const sampleData = {
+    ARTIST: [
+        {aID:"A01", aName:"Leonardo da Vinci", aCountry:"Italy"},
+        {aID:"A02", aName:"Pablo Picasso", aCountry:"Spain"},
+        {aID:"A03", aName:"Unknown Artist", aCountry:null},
+        {aID:"A04", aName:"Amelia Hart", aCountry:"Australia"},
+        {aID:"A05", aName:"Anna Muller", aCountry:"Austria"}
+    ],
+    ARTOBJECT: [
+        {aoID:"AO01", aoName:"Monalisa", aoType:"Painting", aID:"A01"},
+        {aoID:"AO02", aoName:"Guernica", aoType:"Painting", aID:"A02"},
+        {aoID:"AO03", aoName:"Ancient Vase", aoType:"Sculpture", aID:"A03"},
+        {aoID:"AO04", aoName:"Bronze Mask", aoType:"Artifact", aID:"A04"},
+        {aoID:"AO05", aoName:"Mountain View", aoType:null, aID:"A05"}
+    ],
+    EXHIBITIONLOCDATE: [
+        {eCode:"E01", lCode:"L001", eStartDate:"2020-10-23", eEndDate:"2020-12-01"},
+        {eCode:"E02", lCode:"L001", eStartDate:"2020-11-10", eEndDate:"2020-12-15"},
+        {eCode:"E03", lCode:"L002", eStartDate:"2021-01-15", eEndDate:"2021-02-10"}
+    ],
+    ARTEXHIBITED: [
+        {eCode:"E01", lCode:"L001", aoID:"AO01", boothNo:3},
+        {eCode:"E01", lCode:"L001", aoID:"AO03", boothNo:6},
+        {eCode:"E01", lCode:"L002", aoID:"AO02", boothNo:8},
+        {eCode:"E02", lCode:"L001", aoID:"AO04", boothNo:10},
+        {eCode:"E02", lCode:"L001", aoID:"AO01", boothNo:11}
+    ]
+};
+
+function normalizeSQL(s) {
+    return (s || "")
+        .toLowerCase()
+        .replace(/[“”]/g, "'")
+        .replace(/[`"\[\];(),]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+function rawLower(s) {
+    return (s || "").toLowerCase().replace(/[“”]/g, "'").replace(/\s+/g, " ").trim();
+}
+
+function toggle(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.style.display = (el.style.display === "block") ? "none" : "block";
+}
+
+function setFeedback(id, ok, msg) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.className = "feedback " + (ok ? "ok" : "no");
+    el.innerHTML = msg;
+}
+
+function checkSQLText(text, check) {
+    const norm = normalizeSQL(text);
+    const raw = rawLower(text);
+    const missing = [];
+    for (const token of (check.required || [])) {
+        const needle = token.toLowerCase();
+        if (!(norm.includes(needle) || raw.includes(needle))) missing.push(token);
+    }
+    for (const group of (check.oneOf || [])) {
+        let found = false;
+        for (const option of group) {
+            const opt = option.toLowerCase();
+            if (norm.includes(opt) || raw.includes(opt)) found = true;
+        }
+        if (!found) missing.push("one of: " + group.join(" / "));
+    }
+    return {ok: missing.length === 0, missing};
+}
+
+function createWarmup() {
+    const options = [
+        ["", "-- choose --"],
+        ["select columns", "SELECT columns"],
+        ["where not equal", "WHERE + <> / !="],
+        ["between", "BETWEEN"],
+        ["like", "LIKE"],
+        ["count", "COUNT()"],
+        ["group by", "GROUP BY"],
+        ["distinct", "DISTINCT"],
+        ["is null", "IS NULL"]
+    ];
+    let html = '<table><thead><tr><th>No.</th><th>Task</th><th>Your answer</th></tr></thead><tbody>';
+    LAB_DATA.warmup.forEach((w, idx) => {
+        html += `<tr><td>${idx+1}</td><td>${w.task}</td><td><select id="warm_${idx}" data-save>${options.map(o => `<option value="${o[0]}">${o[1]}</option>`).join("")}</select></td></tr>`;
+    });
+    html += '</tbody></table>';
+    document.getElementById("warmupArea").innerHTML = html;
+    document.getElementById("warmupSolutions").innerHTML = "<h3>Warm-Up Answers</h3>" + LAB_DATA.warmup.map((w,i) => `<p><strong>${i+1}.</strong> ${w.answer}</p>`).join("");
+}
+
+function checkWarmup() {
+    let correct = 0;
+    LAB_DATA.warmup.forEach((w, idx) => {
+        const sel = document.getElementById(`warm_${idx}`);
+        if (sel && sel.value === w.key) correct++;
+    });
+    const ok = correct === LAB_DATA.warmup.length;
+    setFeedback("warmupFeedback", ok, ok ? `Excellent. You got ${correct}/${LAB_DATA.warmup.length} correct.` : `You got ${correct}/${LAB_DATA.warmup.length} correct. Review the incorrect choices and try again.`);
+    updateProgress();
+}
+
+function createRA() {
+    let html = "";
+    LAB_DATA.ra.forEach(ex => {
+        html += `
+        <div class="exercise" id="ex_${ex.id}">
+            <div class="exercise-title">
+                <h3>${ex.title}</h3>
+                <span class="tag">Relational Algebra → SQL</span>
+            </div>
+            <div class="ra">${ex.ra}</div>
+            <div class="grid2">
+                <div>
+                    <label>Plain-English query request</label>
+                    <textarea class="small" id="${ex.id}_request" data-save placeholder="Write what this query is asking for..."></textarea>
+                </div>
+                <div>
+                    <label>Execution notes / output observation</label>
+                    <textarea class="small" id="${ex.id}_notes" data-save placeholder="Write expected columns, rows returned, or error/correction..."></textarea>
+                </div>
+            </div>
+            <label>Equivalent SQL SELECT statement</label>
+            <textarea class="sql" id="${ex.id}_sql" data-save placeholder="SELECT ...&#10;FROM ...&#10;WHERE ...;"></textarea>
+            <div class="btns">
+                <button onclick="checkExercise('${ex.id}','ra')">Check SQL</button>
+                <button class="hint" onclick="toggle('${ex.id}_hint')">View Hint</button>
+                <button class="solution" onclick="toggle('${ex.id}_solution')">View Solution</button>
+                <button class="secondary" onclick="runSample('${ex.id}')">Run with Sample Data</button>
+            </div>
+            <div id="${ex.id}_feedback" class="feedback"></div>
+            <div id="${ex.id}_hint" class="hintBox">${ex.hint}</div>
+            <div id="${ex.id}_solution" class="solutionBox">
+                <strong>Plain-English request:</strong> ${ex.request}
+                <pre>${escapeHtml(ex.sql)}</pre>
+            </div>
+            <div id="${ex.id}_sample" class="sampleBox"></div>
+        </div>`;
+    });
+    document.getElementById("raArea").innerHTML = html;
+}
+
+function createPlain() {
+    let html = "";
+    LAB_DATA.plain.forEach(ex => {
+        html += `
+        <div class="exercise" id="plain_${ex.id}">
+            <div class="exercise-title">
+                <h3>Exercise ${ex.id}</h3>
+                <span class="tag">${ex.feature}</span>
+            </div>
+            <p><strong>Request:</strong> ${ex.request}</p>
+            <div class="grid2">
+                <div>
+                    <label>Target table</label>
+                    <input type="text" id="${ex.id}_target" data-save placeholder="Which table should be used?" />
+                </div>
+                <div>
+                    <label>Required SQL feature</label>
+                    <input type="text" id="${ex.id}_feature" data-save placeholder="SELECT / WHERE / COUNT / GROUP BY ..." />
+                </div>
+            </div>
+            <label>Your SQL SELECT statement</label>
+            <textarea class="sql" id="${ex.id}_sql" data-save></textarea>
+            <div class="btns">
+                <button onclick="checkExercise('${ex.id}','plain')">Check SQL</button>
+                <button class="hint" onclick="toggle('${ex.id}_hint')">View Hint</button>
+                <button class="solution" onclick="toggle('${ex.id}_solution')">View Solution</button>
+                <button class="secondary" onclick="runSample('${ex.id}')">Run with Sample Data</button>
+            </div>
+            <div id="${ex.id}_feedback" class="feedback"></div>
+            <div id="${ex.id}_hint" class="hintBox">${ex.hint}</div>
+            <div id="${ex.id}_solution" class="solutionBox"><pre>${escapeHtml(ex.sql)}</pre></div>
+            <div id="${ex.id}_sample" class="sampleBox"></div>
+        </div>`;
+    });
+    document.getElementById("plainArea").innerHTML = html;
+}
+
+function createDebug() {
+    let html = "";
+    LAB_DATA.debugs.forEach((ex, i) => {
+        html += `
+        <div class="exercise">
+            <div class="exercise-title">
+                <h3>Debug ${i+1}</h3>
+                <span class="tag">Find and fix</span>
+            </div>
+            <label>Incorrect SQL</label>
+            <pre>${escapeHtml(ex.bad)}</pre>
+            <label>What is wrong?</label>
+            <textarea class="small" id="${ex.id}_wrong" data-save placeholder="Explain the error..."></textarea>
+            <label>Corrected SQL</label>
+            <textarea class="sql" id="${ex.id}_sql" data-save></textarea>
+            <div class="btns">
+                <button onclick="checkDebug('${ex.id}')">Check Fix</button>
+                <button class="hint" onclick="toggle('${ex.id}_hint')">View Hint</button>
+                <button class="solution" onclick="toggle('${ex.id}_solution')">View Solution</button>
+            </div>
+            <div id="${ex.id}_feedback" class="feedback"></div>
+            <div id="${ex.id}_hint" class="hintBox">${ex.hint}</div>
+            <div id="${ex.id}_solution" class="solutionBox"><p><strong>What is wrong:</strong> ${ex.wrong}</p><pre>${escapeHtml(ex.fix)}</pre></div>
+        </div>`;
+    });
+    document.getElementById("debugArea").innerHTML = html;
+}
+
+function findExercise(id, type) {
+    return (type === "ra" ? LAB_DATA.ra : LAB_DATA.plain).find(x => x.id === id);
+}
+
+function checkExercise(id, type) {
+    const ex = findExercise(id, type);
+    const sqlEl = document.getElementById(`${id}_sql`);
+    const reqEl = document.getElementById(`${id}_request`);
+    const result = checkSQLText(sqlEl ? sqlEl.value : "", ex.check);
+    let msg = "";
+    let ok = result.ok;
+    if (!result.ok) {
+        msg = "Not complete yet. Missing or unclear part(s): <strong>" + result.missing.join(", ") + "</strong>.";
+    } else {
+        msg = "Good. Your SQL contains the main required SQL parts.";
+        if (type === "ra" && reqEl && reqEl.value.trim().length < 8) {
+            ok = false;
+            msg += "<br>Now also write the plain-English query request.";
+        }
+    }
+    setFeedback(`${id}_feedback`, ok, msg);
+    updateProgress();
+}
+
+function checkDebug(id) {
+    const ex = LAB_DATA.debugs.find(x => x.id === id);
+    const sql = document.getElementById(`${id}_sql`).value;
+    const wrong = document.getElementById(`${id}_wrong`).value;
+    const result = checkSQLText(sql, ex.check);
+    let ok = result.ok && wrong.trim().length > 5;
+    let msg = ok ? "Good. Your correction includes the main fix." : "Not complete yet. Make sure you explain the error and your corrected SQL includes: " + result.missing.join(", ");
+    setFeedback(`${id}_feedback`, ok, msg);
+    updateProgress();
+}
+
+function checkAssignment(type) {
+    const sql = document.getElementById(`assign_${type}_sql`).value;
+    const req = document.getElementById(`assign_${type}_req`).value;
+    let ok = false, msg = "";
+    const norm = normalizeSQL(sql);
+    if (type === "like") {
+        ok = norm.includes("select") && norm.includes("from") && norm.includes("like") && req.trim().length > 10;
+        msg = ok ? "Good. Your pattern-matching assignment includes SELECT, FROM, LIKE, and a request." : "Check that your answer has a plain-English request and a SQL statement using SELECT, FROM, and LIKE.";
+    } else {
+        const hasAgg = ["count", "avg", "sum", "min", "max"].some(x => norm.includes(x));
+        ok = norm.includes("select") && norm.includes("from") && hasAgg && req.trim().length > 10;
+        msg = ok ? "Good. Your aggregate assignment includes SELECT, FROM, and an aggregate function." : "Check that your answer has a plain-English request and a SQL statement using SELECT, FROM, and COUNT/AVG/SUM/MIN/MAX.";
+    }
+    setFeedback(`assign_${type}_feedback`, ok, msg);
+    updateProgress();
+}
+
+function showSchemaHint(t) {
+    const el = document.getElementById("schemaHint");
+    el.style.display = "block";
+    el.innerHTML = `<strong>${t}:</strong> ${schemaHints[t]}`;
+}
+
+function escapeHtml(str) {
+    return (str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function runSample(id) {
+    let rows = [];
+    let columns = [];
+    switch(id) {
+        case "1a":
+            rows = sampleData.ARTIST.map(r => ({aName:r.aName, aCountry:r.aCountry})); columns = ["aName","aCountry"]; break;
+        case "1b":
+            rows = sampleData.ARTOBJECT.filter(r => r.aoType !== "Painting").map(r => ({aoName:r.aoName})); columns = ["aoName"]; break;
+        case "1c":
+            rows = sampleData.ARTEXHIBITED.filter(r => r.boothNo >= 5 && r.boothNo <= 10).map(r => ({eCode:r.eCode,lCode:r.lCode,aoID:r.aoID})); columns = ["eCode","lCode","aoID"]; break;
+        case "1e":
+            rows = [...new Set(sampleData.ARTIST.filter(r => (r.aCountry||"").startsWith("A")).map(r => r.aCountry))].map(aCountry => ({aCountry})); columns = ["aCountry"]; break;
+        case "1f":
+            rows = sampleData.EXHIBITIONLOCDATE.filter(r => r.eStartDate >= "2020-10-23" && r.eEndDate < "2020-12-31").map(r => ({lCode:r.lCode})); columns = ["lCode"]; break;
+        case "1g":
+            rows = [{totalArtObjectsExhibited: sampleData.ARTEXHIBITED.filter(r => r.aoID !== null).length}]; columns = ["totalArtObjectsExhibited"]; break;
+        case "1h": {
+            const counts = {};
+            sampleData.ARTEXHIBITED.forEach(r => counts[r.eCode] = (counts[r.eCode]||0)+1);
+            rows = Object.entries(counts).map(([eCode,totalArtObjects]) => ({eCode,totalArtObjects}));
+            columns = ["eCode","totalArtObjects"]; break;
+        }
+        case "2a":
+            rows = sampleData.EXHIBITIONLOCDATE.map(r => ({eStartDate:r.eStartDate,eEndDate:r.eEndDate})); columns = ["eStartDate","eEndDate"]; break;
+        case "2b":
+            rows = [...new Set(sampleData.ARTOBJECT.filter(r => r.aoType === "Painting").map(r => r.aID))].map(aID => ({aID})); columns = ["aID"]; break;
+        case "2c":
+            rows = [...new Set(sampleData.EXHIBITIONLOCDATE.filter(r => r.lCode === "L001").map(r => r.eCode))].map(eCode => ({eCode})); columns = ["eCode"]; break;
+        case "2e":
+            rows = [{numberOfPaintings: sampleData.ARTOBJECT.filter(r => r.aoType === "Painting").length}]; columns = ["numberOfPaintings"]; break;
+        case "2f": {
+            const counts = {};
+            sampleData.ARTEXHIBITED.forEach(r => counts[r.aoID] = (counts[r.aoID]||0)+1);
+            rows = Object.entries(counts).map(([aoID,timesExhibited]) => ({aoID,timesExhibited}));
+            columns = ["aoID","timesExhibited"]; break;
+        }
+        default:
+            rows = []; columns = [];
+    }
+    const el = document.getElementById(`${id}_sample`);
+    if (!el) return;
+    el.style.display = "block";
+    el.innerHTML = "<strong>Sample output using built-in practice data:</strong>" + renderTable(columns, rows);
+}
+
+function renderTable(columns, rows) {
+    if (!columns.length) return "<p>No sample available.</p>";
+    let html = "<table><thead><tr>" + columns.map(c => `<th>${c}</th>`).join("") + "</tr></thead><tbody>";
+    if (rows.length === 0) {
+        html += `<tr><td colspan="${columns.length}">No rows returned.</td></tr>`;
+    } else {
+        rows.forEach(r => {
+            html += "<tr>" + columns.map(c => `<td>${r[c] === null || r[c] === undefined ? "<em>NULL</em>" : escapeHtml(String(r[c]))}</td>`).join("") + "</tr>";
+        });
+    }
+    html += "</tbody></table>";
+    return html;
+}
+
+function initSave() {
+    document.querySelectorAll("[data-save]").forEach(el => {
+        const key = "lab9_" + el.id;
+        if (!el.id) return;
+        const saved = localStorage.getItem(key);
+        if (saved !== null) {
+            if (el.type === "checkbox") el.checked = saved === "true";
+            else el.value = saved;
+        }
+        el.addEventListener("input", () => {
+            if (el.type === "checkbox") localStorage.setItem(key, el.checked ? "true" : "false");
+            else localStorage.setItem(key, el.value);
+            updateProgress();
+        });
+        el.addEventListener("change", () => {
+            if (el.type === "checkbox") localStorage.setItem(key, el.checked ? "true" : "false");
+            else localStorage.setItem(key, el.value);
+            updateProgress();
+        });
+    });
+}
+
+function updateProgress() {
+    const items = [...document.querySelectorAll("[data-save]")].filter(el => el.offsetParent !== null || el.type === "checkbox");
+    if (!items.length) return;
+    let filled = 0;
+    items.forEach(el => {
+        if (el.type === "checkbox") { if (el.checked) filled++; }
+        else if ((el.value || "").trim().length > 0) filled++;
+    });
+    const pct = Math.round((filled / items.length) * 100);
+    document.getElementById("progressInner").style.width = pct + "%";
+    document.getElementById("progressText").textContent = `Progress: ${pct}% (${filled}/${items.length} fields completed)`;
+}
+
+function exportAnswers() {
+    const lines = [];
+    lines.push("LAB #9 SQL SELECT STATEMENT - SINGLE TABLE");
+    lines.push("TEB1143 Database Systems");
+    lines.push("===============================================");
+    lines.push(`Student Name: ${document.getElementById("studentName").value || ""}`);
+    lines.push(`Student ID: ${document.getElementById("studentId").value || ""}`);
+    lines.push(`Lab Group: ${document.getElementById("labGroup").value || ""}`);
+    lines.push(`Date: ${document.getElementById("labDate").value || ""}`);
+    lines.push("");
+
+    lines.push("WARM-UP ACTIVITY");
+    LAB_DATA.warmup.forEach((w, idx) => {
+        const val = document.getElementById(`warm_${idx}`)?.value || "";
+        lines.push(`${idx+1}. ${w.task}`);
+        lines.push(`Answer: ${val}`);
+    });
+    lines.push("");
+
+    lines.push("ACTIVITY A: UNDERSTAND THE TABLES");
+    ["LOCATION","ARTIST","EXHIBITION","EXHIBITIONLOCDATE","ARTOBJECT","ARTEXHIBITED"].forEach(t => {
+        lines.push(`${t} stores: ${document.getElementById(`schema_${t}_store`)?.value || ""}`);
+        lines.push(`${t} question: ${document.getElementById(`schema_${t}_q`)?.value || ""}`);
+    });
+    lines.push("");
+
+    lines.push("ACTIVITY B: RELATIONAL ALGEBRA TO SQL");
+    LAB_DATA.ra.forEach(ex => {
+        lines.push(`${ex.title}: ${ex.ra}`);
+        lines.push("Plain-English request:");
+        lines.push(document.getElementById(`${ex.id}_request`)?.value || "");
+        lines.push("SQL:");
+        lines.push(document.getElementById(`${ex.id}_sql`)?.value || "");
+        lines.push("Execution notes:");
+        lines.push(document.getElementById(`${ex.id}_notes`)?.value || "");
+        lines.push("--------------------------------------");
+    });
+
+    lines.push("ACTIVITY C: PLAIN-ENGLISH REQUESTS TO SQL");
+    LAB_DATA.plain.forEach(ex => {
+        lines.push(`Exercise ${ex.id}: ${ex.request}`);
+        lines.push(`Target table: ${document.getElementById(`${ex.id}_target`)?.value || ""}`);
+        lines.push(`Feature: ${document.getElementById(`${ex.id}_feature`)?.value || ""}`);
+        lines.push("SQL:");
+        lines.push(document.getElementById(`${ex.id}_sql`)?.value || "");
+        lines.push("--------------------------------------");
+    });
+
+    lines.push("ACTIVITY D: EXECUTION RESULTS");
+    ["1a","1b","1c","1e","1f","1g","1h","2a","2b","2c","2e","2f"].forEach(qid => {
+        lines.push(`${qid} | Columns: ${document.getElementById(`exec_${qid}_cols`)?.value || ""} | Rows: ${document.getElementById(`exec_${qid}_rows`)?.value || ""}`);
+        lines.push(`Error: ${document.getElementById(`exec_${qid}_err`)?.value || ""}`);
+        lines.push(`Correction: ${document.getElementById(`exec_${qid}_fix`)?.value || ""}`);
+    });
+
+    lines.push("ACTIVITY E: DEBUGGING");
+    LAB_DATA.debugs.forEach((ex, i) => {
+        lines.push(`Debug ${i+1} incorrect SQL: ${ex.bad}`);
+        lines.push("What is wrong:");
+        lines.push(document.getElementById(`${ex.id}_wrong`)?.value || "");
+        lines.push("Corrected SQL:");
+        lines.push(document.getElementById(`${ex.id}_sql`)?.value || "");
+    });
+
+    lines.push("PROPERTY DATABASE ASSIGNMENT");
+    lines.push("Pattern matching request:");
+    lines.push(document.getElementById("assign_like_req").value || "");
+    lines.push("Pattern matching SQL:");
+    lines.push(document.getElementById("assign_like_sql").value || "");
+    lines.push("Pattern explanation:");
+    lines.push(document.getElementById("assign_like_exp").value || "");
+    lines.push("Aggregate request:");
+    lines.push(document.getElementById("assign_agg_req").value || "");
+    lines.push("Aggregate SQL:");
+    lines.push(document.getElementById("assign_agg_sql").value || "");
+    lines.push("Aggregate explanation:");
+    lines.push(document.getElementById("assign_agg_exp").value || "");
+
+    const blob = new Blob([lines.join("\n")], {type: "text/plain;charset=utf-8"});
+    const a = document.createElement("a");
+    const sid = (document.getElementById("studentId").value || "student").replace(/[^a-z0-9_-]+/gi, "_");
+    a.href = URL.createObjectURL(blob);
+    a.download = `Lab9_SQL_SELECT_Submission_${sid}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+}
+
+function clearSaved() {
+    if (!confirm("Clear all saved answers for this Lab #9 page?")) return;
+    Object.keys(localStorage).forEach(k => {
+        if (k.startsWith("lab9_")) localStorage.removeItem(k);
+    });
+    location.reload();
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    createWarmup();
+    createRA();
+    createPlain();
+    createDebug();
+    initSave();
+    updateProgress();
+});
+</script>
+
+<!-- Added for GitHub Pages course portal -->
+<style>
+  .course-portal-actions{position:fixed;left:18px;bottom:18px;z-index:99999;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-family:Arial,Helvetica,sans-serif}
+  .course-portal-actions a{text-decoration:none;background:#0f5b8f;color:#fff;border-radius:999px;padding:9px 13px;font-weight:700;font-size:13px;box-shadow:0 5px 18px rgba(15,23,42,.22)}
+  .course-portal-actions a.secondary{background:#0f766e}
+  @media print{.course-portal-actions{display:none!important}}
+</style>
+<div class="course-portal-actions" aria-label="Course portal actions">
+  <a href="../index.html" title="Back to all labs">All Labs</a>
+  <a class="secondary" href="../submit.html?lab=Lab%209" title="Submit result for Lab 9: SQL SELECT Statement – Single Table">Submit Result</a>
+</div>
+
+</body>
+</html>

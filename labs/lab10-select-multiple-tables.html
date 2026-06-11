@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab #10 Interactive: SQL SELECT Multiple Tables</title>
+<style>
+:root{
+  --bg:#f5f7fb; --card:#fff; --ink:#1f2937; --muted:#64748b; --primary:#164e63;
+  --primary2:#0e7490; --line:#d8e2ee; --accent:#e6f6fb; --good:#ecfdf3; --bad:#fff1f2;
+  --warn:#fff7ed; --purple:#f5f3ff; --shadow:0 12px 28px rgba(15,23,42,.10);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:Inter,Segoe UI,Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.45}
+header{background:linear-gradient(135deg,#0f3650,#0e7490);color:#fff;padding:30px 16px 38px}
+.wrap{max-width:1220px;margin:0 auto}
+h1{margin:0 0 8px;font-size:30px}
+header p{margin:5px 0;opacity:.95}
+.top{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:18px}
+.pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:8px 12px;font-weight:700;font-size:13px}
+.progressWrap{min-width:280px;flex:1}
+.progressOuter{height:16px;background:rgba(255,255,255,.25);border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.3)}
+.progressInner{height:100%;width:0;background:#bbf7d0;transition:.25s}
+.progressText{font-size:13px;margin-top:5px}
+nav{position:sticky;top:0;z-index:10;background:#ffffffdf;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:8px;overflow-x:auto;padding:10px}
+nav a{text-decoration:none;white-space:nowrap;color:var(--primary);background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-weight:800;font-size:14px}
+nav a:hover{background:var(--accent)}
+main{padding:20px 12px 80px}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin:18px auto;box-shadow:var(--shadow)}
+h2{color:var(--primary);margin:0 0 13px}
+h3{color:#24435c;margin:18px 0 8px}
+h4{margin:12px 0 6px;color:#334155}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:900px){.grid2,.grid3,.grid4{grid-template-columns:1fr}}
+.info,.warn,.success{border-radius:12px;padding:12px 14px;margin:12px 0;border-left:5px solid}
+.info{background:var(--accent);border-color:var(--primary2)}
+.warn{background:var(--warn);border-color:#f59e0b}
+.success{background:var(--good);border-color:#22c55e}
+.mini{background:#fbfdff;border:1px solid var(--line);border-radius:13px;padding:14px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:14px}
+th,td{border:1px solid var(--line);padding:9px;vertical-align:top}
+th{background:#dcecf6;text-align:left;color:#1e3a56}
+code,pre{font-family:var(--mono)}
+pre{background:#0b1220;color:#e8f3ff;padding:14px;border-radius:12px;overflow-x:auto;white-space:pre-wrap;font-size:13px}
+.inline{font-family:var(--mono);background:#eef4f8;padding:2px 5px;border-radius:5px}
+label{display:block;font-weight:800;color:#334155;margin:8px 0 5px}
+input[type=text],textarea,select{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:9px 10px;font-size:14px;background:#fff;font-family:var(--sans)}
+textarea.sql{min-height:132px;font-family:var(--mono)}
+textarea.small{min-height:70px}
+textarea.tiny{min-height:48px}
+button{border:0;border-radius:10px;padding:9px 12px;font-weight:800;cursor:pointer;background:var(--primary);color:#fff}
+button:hover{filter:brightness(.96);transform:translateY(-1px)}
+button.hint{background:#0f766e} button.solution{background:#7c3aed} button.secondary{background:#64748b}
+button.danger{background:#b42318} button.light{background:#e2e8f0;color:#111827}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.exercise{border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0;background:#fff}
+.exerciseTitle{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding-bottom:8px;margin-bottom:10px}
+.tag{display:inline-block;background:#eef4f8;color:#39556d;border-radius:999px;font-size:12px;font-weight:900;padding:4px 8px}
+.ra{font-family:"Cambria Math",Georgia,serif;font-size:17px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin:8px 0}
+.schema{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:12px;font-family:var(--mono);line-height:1.8}
+.hintBox,.solutionBox,.sampleBox{display:none;margin-top:10px;border-radius:10px;padding:12px;border:1px solid var(--line)}
+.hintBox{background:#ecfeff}.solutionBox{background:var(--purple)}.sampleBox{background:#f8fafc}
+.feedback{display:none;margin-top:8px;border-radius:10px;padding:10px 12px}
+.feedback.ok{display:block;background:var(--good);border:1px solid #bbf7d0}
+.feedback.no{display:block;background:var(--bad);border:1px solid #fecaca}
+.checklist label{display:flex;gap:8px;align-items:flex-start;font-weight:500;border-bottom:1px solid #eef2f7;padding:8px 0;margin:0}
+.footer{position:sticky;bottom:0;z-index:20;background:#ffffffee;backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px}
+.footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.muted{color:var(--muted)}
+.pathBox{background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:10px;margin:8px 0}
+@media print{
+  nav,.footer,button{display:none!important}
+  section.card{box-shadow:none;page-break-inside:avoid}
+  body{background:white}
+  .hintBox,.solutionBox,.sampleBox{display:block!important}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+  <h1>LAB #10 Interactive Practical: SQL SELECT Statement – Multiple Tables</h1>
+  <p><strong>TEB1143 Database Systems</strong> | Learn by doing joins, subqueries, and set operations.</p>
+  <p>Students type answers, check logic, view hints/solutions, run built-in sample outputs, export answers, and submit the lab work.</p>
+  <div class="top">
+    <div class="progressWrap">
+      <div class="progressOuter"><div class="progressInner" id="progressInner"></div></div>
+      <div class="progressText" id="progressText">Progress: 0%</div>
+    </div>
+    <div class="pill">Auto-save: ON</div>
+    <div class="pill">Chrome / Edge / Firefox</div>
+  </div>
+</div>
+</header>
+
+<nav>
+<div class="wrap">
+  <a href="#student">Student Info</a>
+  <a href="#learn">Learn</a>
+  <a href="#schema">Schema</a>
+  <a href="#warmup">Join Paths</a>
+  <a href="#ra">RA → SQL</a>
+  <a href="#join">Join</a>
+  <a href="#subquery">Subquery</a>
+  <a href="#setops">Set Ops</a>
+  <a href="#debug">Debug</a>
+  <a href="#assignment">Assignment</a>
+  <a href="#submit">Submit</a>
+</div>
+</nav>
+
+<main class="wrap">
+<section class="card" id="student">
+  <h2>Student Details</h2>
+  <div class="grid4">
+    <div><label>Student Name</label><input id="studentName" type="text" data-save></div>
+    <div><label>Student ID</label><input id="studentId" type="text" data-save></div>
+    <div><label>Lab Group</label><input id="labGroup" type="text" data-save></div>
+    <div><label>Date</label><input id="labDate" type="text" data-save></div>
+  </div>
+  <div class="info"><strong>Learning outcomes:</strong> issue SQL SELECT queries that retrieve data from multiple related tables; translate relational algebra involving joins, outer joins, difference, and intersection; use INNER JOIN, LEFT JOIN, subqueries, UNION, INTERSECT, EXCEPT/MINUS; and state query requests clearly.</div>
+</section>
+
+<section class="card" id="learn">
+  <h2>1. Learn the Multiple-Table SELECT Tools</h2>
+  <div class="grid2">
+    <div class="mini">
+      <h3>INNER JOIN</h3>
+      <pre>SELECT ar.aName, ao.aoName
+FROM ARTIST ar
+JOIN ARTOBJECT ao ON ar.aID = ao.aID;</pre>
+      <p>Combines rows only when matching values exist.</p>
+    </div>
+    <div class="mini">
+      <h3>LEFT JOIN</h3>
+      <pre>SELECT ao.aoName, ae.eCode
+FROM ARTOBJECT ao
+LEFT JOIN ARTEXHIBITED ae ON ao.aoID = ae.aoID;</pre>
+      <p>Keeps all rows from the left table, even without a matching child row.</p>
+    </div>
+    <div class="mini">
+      <h3>Subquery</h3>
+      <pre>SELECT aName
+FROM ARTIST
+WHERE aID IN (
+  SELECT aID
+  FROM ARTOBJECT
+  WHERE aoType = 'Painting'
+);</pre>
+      <p>Uses the result of one query inside another query.</p>
+    </div>
+    <div class="mini">
+      <h3>Set Operation</h3>
+      <pre>SELECT aoID FROM ARTOBJECT
+MINUS
+SELECT aoID FROM ARTEXHIBITED;</pre>
+      <p>Returns rows in the first query but not in the second. PostgreSQL/SQLite use EXCEPT.</p>
+    </div>
+  </div>
+
+  <h3>Quick Rule Table</h3>
+  <table>
+    <thead><tr><th>Concept</th><th>Use when...</th><th>Common pattern</th></tr></thead>
+    <tbody>
+      <tr><td>JOIN</td><td>You need columns from related tables.</td><td><code>FROM A JOIN B ON A.key = B.key</code></td></tr>
+      <tr><td>LEFT JOIN</td><td>You want all rows from the first table even if no match exists.</td><td><code>FROM A LEFT JOIN B ON A.key = B.key</code></td></tr>
+      <tr><td>Subquery</td><td>The condition depends on values from another table.</td><td><code>WHERE key IN (SELECT key FROM ...)</code></td></tr>
+      <tr><td>Difference</td><td>Find items in one result but not another.</td><td><code>MINUS</code>, <code>EXCEPT</code>, or <code>NOT IN</code></td></tr>
+      <tr><td>Intersection</td><td>Find items common to two results.</td><td><code>INTERSECT</code> or <code>IN</code> alternative</td></tr>
+      <tr><td>UNION / UNION ALL</td><td>Stack two compatible query outputs.</td><td><code>SELECT ... UNION ALL SELECT ...</code></td></tr>
+    </tbody>
+  </table>
+
+  <div class="warn"><strong>Important DBMS note:</strong> Oracle supports <code>MINUS</code> and date subtraction. PostgreSQL/SQLite use <code>EXCEPT</code>. MySQL may require alternatives for <code>INTERSECT</code>/<code>EXCEPT</code> and may use <code>DATEDIFF(endDate, startDate)</code>.</div>
+</section>
+
+<section class="card" id="schema">
+  <h2>2. Art Exhibition Schema and Relationship Map</h2>
+  <div class="schema">
+LOCATION(lCode, lName, lAddress)<br>
+ARTIST(aID, aName, aCountry)<br>
+EXHIBITION(eCode, eName)<br>
+EXHIBITIONLOCDATE(eCode, lCode, eStartDate, eEndDate)<br>
+ARTOBJECT(aoID, aoName, aoType, aID)<br>
+ARTEXHIBITED(eCode, lCode, aoID, boothNo)
+  </div>
+  <h3>Relationship Map</h3>
+  <table>
+    <thead><tr><th>Relationship</th><th>Meaning</th><th>Use this join condition</th></tr></thead>
+    <tbody>
+      <tr><td>ARTOBJECT → ARTIST</td><td>Each art object is produced by an artist.</td><td><code>ARTOBJECT.aID = ARTIST.aID</code></td></tr>
+      <tr><td>ARTEXHIBITED → ARTOBJECT</td><td>Each exhibited record refers to an art object.</td><td><code>ARTEXHIBITED.aoID = ARTOBJECT.aoID</code></td></tr>
+      <tr><td>ARTEXHIBITED → EXHIBITIONLOCDATE</td><td>Each exhibited record refers to an exhibition at a location.</td><td><code>ARTEXHIBITED.eCode = EXHIBITIONLOCDATE.eCode AND ARTEXHIBITED.lCode = EXHIBITIONLOCDATE.lCode</code></td></tr>
+      <tr><td>EXHIBITIONLOCDATE → EXHIBITION</td><td>Each row belongs to an exhibition.</td><td><code>EXHIBITIONLOCDATE.eCode = EXHIBITION.eCode</code></td></tr>
+      <tr><td>EXHIBITIONLOCDATE → LOCATION</td><td>Each row belongs to a location.</td><td><code>EXHIBITIONLOCDATE.lCode = LOCATION.lCode</code></td></tr>
+    </tbody>
+  </table>
+  <h3>Guided Method</h3>
+  <ol>
+    <li>Identify the final output columns required by the question.</li>
+    <li>Identify which table contains each output column.</li>
+    <li>Identify all tables needed to connect the output tables through foreign keys.</li>
+    <li>Write the join path or subquery path.</li>
+    <li>Apply WHERE filters such as <code>aoType</code>, <code>lAddress</code>, <code>boothNo</code>, or <code>aoName</code>.</li>
+    <li>Use <code>DISTINCT</code> if repeated rows are possible.</li>
+    <li>Execute the query and record output columns, row count, and errors.</li>
+  </ol>
+</section>
+
+<section class="card" id="warmup">
+  <h2>3. Warm-Up Activity: Identify Join Paths</h2>
+  <p>For each question, identify the tables needed and the join condition/approach.</p>
+  <div id="warmupArea"></div>
+</section>
+
+<section class="card" id="ra">
+  <h2>4. Main Lab Exercise 1: Relational Algebra to SQL</h2>
+  <p>For each expression, write the plain-English query request, equivalent SQL SELECT statement, and execution notes/output.</p>
+  <div id="raArea"></div>
+</section>
+
+<section class="card" id="join">
+  <h2>5. Main Lab Exercise 2: Join Approach</h2>
+  <p>Write SELECT statements that use explicit JOIN syntax.</p>
+  <div id="joinArea"></div>
+</section>
+
+<section class="card" id="subquery">
+  <h2>6. Main Lab Exercise 3: Subquery Approach</h2>
+  <p>Write SELECT statements that use <code>IN</code>, <code>EXISTS</code>, or a nested SELECT where suitable.</p>
+  <div id="subqArea"></div>
+</section>
+
+<section class="card" id="setops">
+  <h2>7. Main Lab Exercise 4: Set Operations</h2>
+  <p>The result columns on both sides of the set operator must be compatible.</p>
+  <div id="setArea"></div>
+</section>
+
+<section class="card" id="debug">
+  <h2>8. Debugging Practice</h2>
+  <p>Fix common mistakes in multiple-table SELECT queries.</p>
+  <div id="debugArea"></div>
+</section>
+
+<section class="card" id="assignment">
+  <h2>9. Lab Assignment: Property Database Multiple-Table Queries</h2>
+  <div class="info">
+    Formulate and submit two multiple-table SQL SELECT query requests on the PROPERTY database used in lecture. Your submission must include your student ID.
+  </div>
+  <div class="grid2">
+    <div class="exercise">
+      <div class="exerciseTitle"><h3>A: JOIN Query</h3><span class="tag">Required: JOIN</span></div>
+      <label>Plain-English query request</label>
+      <textarea class="small" id="assign_join_req" data-save placeholder="Example: List staff first names and the branch city where each staff member works."></textarea>
+      <label>Tables involved</label>
+      <input type="text" id="assign_join_tables" data-save placeholder="Example: Staff, Branch">
+      <label>SQL SELECT statement</label>
+      <textarea class="sql" id="assign_join_sql" data-save placeholder="SELECT s.fName, b.city&#10;FROM Staff s&#10;JOIN Branch b ON s.branchNo = b.branchNo;"></textarea>
+      <label>Expected output columns</label>
+      <input type="text" id="assign_join_cols" data-save placeholder="Example: fName, city">
+      <div class="btns">
+        <button onclick="checkAssignment('join')">Check JOIN Assignment</button>
+        <button class="hint" onclick="toggle('assignJoinHint')">Hint</button>
+        <button class="solution" onclick="toggle('assignJoinSample')">Sample</button>
+      </div>
+      <div id="assign_join_feedback" class="feedback"></div>
+      <div id="assignJoinHint" class="hintBox">Use at least two tables and an <code>ON</code> condition. For the property database, common joins include <code>Staff JOIN Branch</code> or <code>PropertyForRent JOIN Staff</code>.</div>
+      <div id="assignJoinSample" class="solutionBox"><pre>SELECT s.fName, b.city
+FROM Staff s
+JOIN Branch b ON s.branchNo = b.branchNo;</pre></div>
+    </div>
+
+    <div class="exercise">
+      <div class="exerciseTitle"><h3>B: Subquery or Set Operation Query</h3><span class="tag">Required: IN / EXISTS / MINUS / EXCEPT / INTERSECT</span></div>
+      <label>Plain-English query request</label>
+      <textarea class="small" id="assign_other_req" data-save placeholder="Example: List property numbers for properties handled by staff who work in London branches."></textarea>
+      <label>Tables involved</label>
+      <input type="text" id="assign_other_tables" data-save placeholder="Example: PropertyForRent, Branch">
+      <label>SQL SELECT statement</label>
+      <textarea class="sql" id="assign_other_sql" data-save placeholder="SELECT propertyNo&#10;FROM PropertyForRent&#10;WHERE branchNo IN (SELECT branchNo FROM Branch WHERE city = 'London');"></textarea>
+      <label>Expected output columns</label>
+      <input type="text" id="assign_other_cols" data-save placeholder="Example: propertyNo">
+      <div class="btns">
+        <button onclick="checkAssignment('other')">Check Subquery/Set Assignment</button>
+        <button class="hint" onclick="toggle('assignOtherHint')">Hint</button>
+        <button class="solution" onclick="toggle('assignOtherSample')">Sample</button>
+      </div>
+      <div id="assign_other_feedback" class="feedback"></div>
+      <div id="assignOtherHint" class="hintBox">Use a subquery with <code>IN</code>/<code>EXISTS</code>, or a set operation such as <code>MINUS</code>, <code>EXCEPT</code>, or <code>INTERSECT</code>.</div>
+      <div id="assignOtherSample" class="solutionBox"><pre>-- Subquery example
+SELECT propertyNo
+FROM PropertyForRent
+WHERE branchNo IN (
+  SELECT branchNo
+  FROM Branch
+  WHERE city = 'London'
+);
+
+-- Set operation example
+SELECT propertyNo FROM PropertyForRent
+MINUS
+SELECT propertyNo FROM Viewing;</pre></div>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="submit">
+  <h2>10. Submission Checklist and Marking Rubric</h2>
+  <div class="grid2">
+    <div>
+      <h3>Checklist</h3>
+      <div class="checklist" id="checklist"></div>
+    </div>
+    <div>
+      <h3>Rubric</h3>
+      <table>
+        <thead><tr><th>Criteria</th><th>Marks</th></tr></thead>
+        <tbody>
+          <tr><td>Understanding of join paths</td><td>20</td></tr>
+          <tr><td>Relational algebra translation</td><td>25</td></tr>
+          <tr><td>Join and subquery SQL accuracy</td><td>25</td></tr>
+          <tr><td>Set operation accuracy</td><td>15</td></tr>
+          <tr><td>Assignment and presentation</td><td>15</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="success"><strong>Before submitting:</strong> click <strong>Export Answers</strong> to download a text copy, or use <strong>Print / Save as PDF</strong>.</div>
+</section>
+</main>
+
+<div class="footer">
+<div class="wrap">
+  <div class="muted"><strong>Lab #10 SQL SELECT Multiple Tables</strong> — answers are saved in this browser.</div>
+  <div class="btns" style="margin:0">
+    <button onclick="exportAnswers()">Export Answers</button>
+    <button class="secondary" onclick="window.print()">Print / Save as PDF</button>
+    <button class="danger" onclick="clearSaved()">Clear Saved Answers</button>
+  </div>
+</div>
+</div>
+
+<script>
+const DATA = {"warmup": [{"id": "w1", "question": "Artist name and art object name.", "tables": "ARTIST, ARTOBJECT", "join": "ARTIST.aID = ARTOBJECT.aID", "hint": "Artist name is in ARTIST; art object name is in ARTOBJECT. Connect them using aID."}, {"id": "w2", "question": "Art object name and exhibition name.", "tables": "ARTOBJECT, ARTEXHIBITED, EXHIBITION", "join": "ARTOBJECT.aoID = ARTEXHIBITED.aoID; ARTEXHIBITED.eCode = EXHIBITION.eCode", "hint": "ARTOBJECT does not connect directly to EXHIBITION. Use ARTEXHIBITED as the bridge."}, {"id": "w3", "question": "Exhibition dates for locations in Kuala Lumpur.", "tables": "EXHIBITIONLOCDATE, LOCATION", "join": "EXHIBITIONLOCDATE.lCode = LOCATION.lCode; filter lAddress using LIKE '%Kuala Lumpur%' or '%KL%'", "hint": "Dates are in EXHIBITIONLOCDATE. Address is in LOCATION. Join by lCode."}, {"id": "w4", "question": "Art objects that have never been exhibited.", "tables": "ARTOBJECT, ARTEXHIBITED", "join": "Set difference, LEFT JOIN with NULL, or NOT IN", "hint": "Compare all aoID values in ARTOBJECT with aoID values that appear in ARTEXHIBITED."}, {"id": "w5", "question": "Artists who produced paintings.", "tables": "ARTIST, ARTOBJECT", "join": "ARTIST.aID = ARTOBJECT.aID; filter aoType = 'Painting'", "hint": "Artist names are in ARTIST. The artwork type is in ARTOBJECT."}], "ra": [{"id": "ra1a", "label": "Exercise 1(a)", "ra": "π aName, aoName (ARTIST ⋈aID ARTOBJECT)", "request": "List the names of artists and the names of art objects they produced.", "sql": "SELECT ar.aName, ao.aoName\nFROM ARTIST ar\nJOIN ARTOBJECT ao ON ar.aID = ao.aID;", "hint": "Use an INNER JOIN. ARTIST and ARTOBJECT are connected by aID.", "check": [["select"], ["aname"], ["aoname"], ["from"], ["artist"], ["join"], ["artobject"], ["aid"], ["on"]], "sampleKey": "ra1a"}, {"id": "ra1b", "label": "Exercise 1(b)", "ra": "π aoName, eName (σ aoType <> 'Painting' (ARTOBJECT ⋈aoID ARTEXHIBITED ⋈eCode EXHIBITION))", "request": "List non-painting art objects and the exhibitions in which they were/will be exhibited.", "sql": "SELECT DISTINCT ao.aoName, e.eName\nFROM ARTOBJECT ao\nJOIN ARTEXHIBITED ae ON ao.aoID = ae.aoID\nJOIN EXHIBITION e ON ae.eCode = e.eCode\nWHERE ao.aoType <> 'Painting';", "hint": "First join ARTOBJECT to ARTEXHIBITED using aoID, then join ARTEXHIBITED to EXHIBITION using eCode. The filter is aoType <> 'Painting'.", "check": [["select"], ["aoname"], ["ename"], ["from"], ["artobject"], ["join"], ["artexhibited"], ["join"], ["exhibition"], ["where"], ["aotype"], ["painting"], ["<>", "!="]], "sampleKey": "ra1b"}, {"id": "ra1c", "label": "Exercise 1(c)", "ra": "π eName (EXHIBITION ⋈eCode (σ (eEndDate - eStartDate) > 1 (EXHIBITIONLOCDATE) ⋈lCode (σ lAddress in KL (LOCATION))))", "request": "List exhibition names for exhibitions at Kuala Lumpur locations with duration greater than one day.", "sql": "-- Oracle-style date difference\nSELECT DISTINCT e.eName\nFROM EXHIBITION e\nJOIN EXHIBITIONLOCDATE eld ON e.eCode = eld.eCode\nJOIN LOCATION l ON eld.lCode = l.lCode\nWHERE (eld.eEndDate - eld.eStartDate) > 1\n  AND (l.lAddress LIKE '%Kuala Lumpur%' OR l.lAddress LIKE '%KL%');\n\n-- MySQL alternative:\n-- WHERE DATEDIFF(eld.eEndDate, eld.eStartDate) > 1\n--   AND (l.lAddress LIKE '%Kuala Lumpur%' OR l.lAddress LIKE '%KL%');", "hint": "You need EXHIBITION for eName, EXHIBITIONLOCDATE for dates, and LOCATION for address. Join eCode and lCode, then filter by duration and KL address.", "check": [["select"], ["ename"], ["from"], ["exhibition"], ["join"], ["exhibitionlocdate"], ["join"], ["location"], ["where"], ["laddress"], ["like"], ["kl", "kuala lumpur"]], "sampleKey": "ra1c"}, {"id": "ra1d", "label": "Exercise 1(d)", "ra": "π aoName, eCode, lCode (ARTOBJECT ⟕aoID ARTEXHIBITED)", "request": "List all art objects and show their exhibition code/location code if they have been exhibited.", "sql": "SELECT ao.aoName, ae.eCode, ae.lCode\nFROM ARTOBJECT ao\nLEFT JOIN ARTEXHIBITED ae ON ao.aoID = ae.aoID;", "hint": "The left outer join means keep all rows from ARTOBJECT even when there is no matching exhibition record.", "check": [["select"], ["aoname"], ["ecode"], ["lcode"], ["from"], ["artobject"], ["left"], ["join"], ["artexhibited"], ["on"], ["aoid"]], "sampleKey": "ra1d"}, {"id": "ra1e", "label": "Exercise 1(e)", "ra": "π aoID (ARTOBJECT) - π aoID (ARTEXHIBITED)", "request": "Display art object IDs that exist in ARTOBJECT but have never appeared in ARTEXHIBITED.", "sql": "-- Oracle\nSELECT aoID FROM ARTOBJECT\nMINUS\nSELECT aoID FROM ARTEXHIBITED;\n\n-- PostgreSQL/SQLite alternative\n-- SELECT aoID FROM ARTOBJECT\n-- EXCEPT\n-- SELECT aoID FROM ARTEXHIBITED;\n\n-- General alternative\n-- SELECT ao.aoID\n-- FROM ARTOBJECT ao\n-- WHERE ao.aoID NOT IN (SELECT ae.aoID FROM ARTEXHIBITED ae);", "hint": "Set difference means values in the first query but not in the second query. Use MINUS, EXCEPT, or NOT IN depending on the DBMS.", "check": [["select"], ["aoid"], ["from"], ["artobject"], ["minus", "except", "not in", "left join"], ["artexhibited"]], "sampleKey": "ra1e"}, {"id": "ra1f", "label": "Exercise 1(f)", "ra": "π aoID (σ boothNo = 5 (ARTEXHIBITED)) ∩ π aoID (σ boothNo = 1 (ARTEXHIBITED))", "request": "Display art object IDs that appear in both booth 5 and booth 1.", "sql": "SELECT aoID FROM ARTEXHIBITED WHERE boothNo = 5\nINTERSECT\nSELECT aoID FROM ARTEXHIBITED WHERE boothNo = 1;\n\n-- Alternative if INTERSECT is not supported:\n-- SELECT DISTINCT ae1.aoID\n-- FROM ARTEXHIBITED ae1\n-- WHERE ae1.boothNo = 5\n--   AND ae1.aoID IN (\n--       SELECT ae2.aoID\n--       FROM ARTEXHIBITED ae2\n--       WHERE ae2.boothNo = 1\n--   );", "hint": "Intersection means the aoID must be found in both query results: one result for boothNo = 5 and another for boothNo = 1.", "check": [["select"], ["aoid"], ["from"], ["artexhibited"], ["boothno"], ["5"], ["1"], ["intersect", " in ", "exists"]], "sampleKey": "ra1f"}], "join": [{"id": "j2a", "label": "Exercise 2(a)", "request": "Display start date and end date of all exhibitions held in Kuala Lumpur.", "path": "EXHIBITIONLOCDATE → LOCATION using lCode; filter lAddress for Kuala Lumpur/KL.", "sql": "SELECT eld.eStartDate, eld.eEndDate\nFROM EXHIBITIONLOCDATE eld\nJOIN LOCATION l ON eld.lCode = l.lCode\nWHERE l.lAddress LIKE '%Kuala Lumpur%'\n   OR l.lAddress LIKE '%KL%';", "hint": "Use JOIN because the dates and address are in different tables.", "check": [["select"], ["estartdate"], ["eenddate"], ["from"], ["exhibitionlocdate"], ["join"], ["location"], ["lcode"], ["where"], ["laddress"], ["like"]], "sampleKey": "j2a"}, {"id": "j2b", "label": "Exercise 2(b)", "request": "Display name of artists who had produced paintings.", "path": "ARTIST → ARTOBJECT using aID; filter aoType = 'Painting'.", "sql": "SELECT DISTINCT ar.aName\nFROM ARTIST ar\nJOIN ARTOBJECT ao ON ar.aID = ao.aID\nWHERE ao.aoType = 'Painting';", "hint": "Use DISTINCT because one artist may produce more than one painting.", "check": [["select"], ["aname"], ["from"], ["artist"], ["join"], ["artobject"], ["aid"], ["where"], ["aotype"], ["painting"]], "sampleKey": "j2b"}, {"id": "j2c", "label": "Exercise 2(c)", "request": "List the exhibitions (code) which were/will be exhibiting artwork named Monalisa.", "path": "ARTEXHIBITED → ARTOBJECT using aoID; filter aoName = 'Monalisa'.", "sql": "SELECT DISTINCT ae.eCode\nFROM ARTEXHIBITED ae\nJOIN ARTOBJECT ao ON ae.aoID = ao.aoID\nWHERE ao.aoName = 'Monalisa';", "hint": "The exhibition code is in ARTEXHIBITED. The art object name is in ARTOBJECT.", "check": [["select"], ["ecode"], ["from"], ["artexhibited"], ["join"], ["artobject"], ["aoid"], ["where"], ["aoname"], ["monalisa"]], "sampleKey": "j2c"}], "subq": [{"id": "s3a", "label": "Exercise 3(a)", "request": "Display start date and end date of all exhibitions held in Kuala Lumpur using a subquery.", "outer": "EXHIBITIONLOCDATE", "sub": "LOCATION where lAddress contains Kuala Lumpur/KL", "sql": "SELECT eStartDate, eEndDate\nFROM EXHIBITIONLOCDATE\nWHERE lCode IN (\n    SELECT lCode\n    FROM LOCATION\n    WHERE lAddress LIKE '%Kuala Lumpur%'\n       OR lAddress LIKE '%KL%'\n);", "hint": "Outer query gets dates from EXHIBITIONLOCDATE. Inner query finds matching lCode values from LOCATION.", "check": [["select"], ["estartdate"], ["eenddate"], ["from"], ["exhibitionlocdate"], ["where"], ["lcode"], ["in"], ["select"], ["from"], ["location"], ["laddress"], ["like"]], "sampleKey": "s3a"}, {"id": "s3b", "label": "Exercise 3(b)", "request": "Display name of artists who had produced paintings using a subquery.", "outer": "ARTIST", "sub": "ARTOBJECT where aoType = 'Painting'", "sql": "SELECT DISTINCT aName\nFROM ARTIST\nWHERE aID IN (\n    SELECT aID\n    FROM ARTOBJECT\n    WHERE aoType = 'Painting'\n);", "hint": "Outer query returns artist names. Inner query returns artist IDs for objects that are paintings.", "check": [["select"], ["aname"], ["from"], ["artist"], ["where"], ["aid"], ["in"], ["select"], ["from"], ["artobject"], ["aotype"], ["painting"]], "sampleKey": "s3b"}, {"id": "s3c", "label": "Exercise 3(c)", "request": "List the exhibitions (code) which were/will be exhibiting artwork named Monalisa using a subquery.", "outer": "ARTEXHIBITED", "sub": "ARTOBJECT where aoName = 'Monalisa'", "sql": "SELECT DISTINCT eCode\nFROM ARTEXHIBITED\nWHERE aoID IN (\n    SELECT aoID\n    FROM ARTOBJECT\n    WHERE aoName = 'Monalisa'\n);", "hint": "Outer query returns exhibition codes. Inner query finds aoID for Monalisa.", "check": [["select"], ["ecode"], ["from"], ["artexhibited"], ["where"], ["aoid"], ["in"], ["select"], ["from"], ["artobject"], ["aoname"], ["monalisa"]], "sampleKey": "s3c"}], "setops": [{"id": "set4a", "label": "Exercise 4(a)", "request": "Display artwork names which appear in both painting and sculpture types of artwork.", "op": "INTERSECT", "sql": "SELECT aoName\nFROM ARTOBJECT\nWHERE aoType = 'Painting'\nINTERSECT\nSELECT aoName\nFROM ARTOBJECT\nWHERE aoType = 'Sculpture';\n\n-- Alternative if INTERSECT is not supported:\n-- SELECT DISTINCT aoName\n-- FROM ARTOBJECT\n-- WHERE aoType = 'Painting'\n--   AND aoName IN (SELECT aoName FROM ARTOBJECT WHERE aoType = 'Sculpture');", "hint": "Both SELECT statements must return compatible columns. Here both return aoName.", "check": [["select"], ["aoname"], ["from"], ["artobject"], ["aotype"], ["painting"], ["sculpture"], ["intersect", " in ", "exists"]], "sampleKey": "set4a"}, {"id": "set4b", "label": "Exercise 4(b)", "request": "Display names of all artists from Italy followed by all artists from Egypt.", "op": "UNION ALL", "sql": "SELECT 1 AS sortOrder, aName\nFROM ARTIST\nWHERE aCountry = 'Italy'\nUNION ALL\nSELECT 2 AS sortOrder, aName\nFROM ARTIST\nWHERE aCountry = 'Egypt'\nORDER BY sortOrder, aName;\n\n-- If the output must contain only aName and order is not important:\n-- SELECT aName FROM ARTIST WHERE aCountry = 'Italy'\n-- UNION\n-- SELECT aName FROM ARTIST WHERE aCountry = 'Egypt';", "hint": "Use UNION ALL if you want to keep all rows. A sortOrder column helps force Italy first, then Egypt.", "check": [["select"], ["aname"], ["from"], ["artist"], ["acountry"], ["italy"], ["egypt"], ["union"]], "sampleKey": "set4b"}], "debugs": [{"id": "d1", "bad": "SELECT aName, aoName FROM ARTIST JOIN ARTOBJECT;", "wrong": "The JOIN has no ON condition. SQL does not know how the tables should match.", "fix": "SELECT ar.aName, ao.aoName\nFROM ARTIST ar\nJOIN ARTOBJECT ao ON ar.aID = ao.aID;", "hint": "Every explicit JOIN normally needs ON table1.key = table2.key.", "check": [["join"], ["on"], ["aid"]]}, {"id": "d2", "bad": "SELECT eName FROM EXHIBITION e JOIN EXHIBITIONLOCDATE eld ON e.eCode = eld.eCode JOIN LOCATION l ON eld.lCode = l.lCode WHERE lAddress = '%KL%';", "wrong": "Pattern matching uses LIKE, not =.", "fix": "SELECT DISTINCT e.eName\nFROM EXHIBITION e\nJOIN EXHIBITIONLOCDATE eld ON e.eCode = eld.eCode\nJOIN LOCATION l ON eld.lCode = l.lCode\nWHERE l.lAddress LIKE '%KL%';", "hint": "When using %, use LIKE.", "check": [["select"], ["ename"], ["join"], ["location"], ["where"], ["laddress"], ["like"]]}, {"id": "d3", "bad": "SELECT aoID FROM ARTOBJECT INTERSECT SELECT eCode, aoID FROM ARTEXHIBITED;", "wrong": "Set operations require compatible result columns. The first SELECT returns one column but the second returns two.", "fix": "SELECT aoID FROM ARTOBJECT\nINTERSECT\nSELECT aoID FROM ARTEXHIBITED;", "hint": "Both sides of INTERSECT/UNION/EXCEPT/MINUS must return the same number of compatible columns.", "check": [["select"], ["aoid"], ["from"], ["artobject"], ["intersect"], ["select"], ["aoid"], ["from"], ["artexhibited"]]}, {"id": "d4", "bad": "SELECT aName FROM ARTIST WHERE aoType = 'Painting';", "wrong": "aoType is not in ARTIST. It is in ARTOBJECT, so a join or subquery is needed.", "fix": "SELECT DISTINCT ar.aName\nFROM ARTIST ar\nJOIN ARTOBJECT ao ON ar.aID = ao.aID\nWHERE ao.aoType = 'Painting';", "hint": "Find which table contains each column before writing SQL.", "check": [["select"], ["aname"], ["from"], ["artist"], ["join"], ["artobject"], ["aotype"], ["painting"]]}]};
+
+const sampleData = {
+  ARTIST: [
+    {aID:"A01", aName:"Leonardo da Vinci", aCountry:"Italy"},
+    {aID:"A02", aName:"Pablo Picasso", aCountry:"Spain"},
+    {aID:"A03", aName:"Amira Hassan", aCountry:"Egypt"},
+    {aID:"A04", aName:"Local Artist", aCountry:"Malaysia"}
+  ],
+  EXHIBITION: [
+    {eCode:"E01", eName:"Voyage to ancient Egypt"},
+    {eCode:"E02", eName:"Modern European Painting"},
+    {eCode:"E03", eName:"Sculpture and Form"}
+  ],
+  LOCATION: [
+    {lCode:"L01", lName:"Dewan Hussein Onn", lAddress:"PICC Putrajaya"},
+    {lCode:"L02", lName:"National Art Gallery", lAddress:"Kuala Lumpur"},
+    {lCode:"L03", lName:"KL Convention Centre", lAddress:"KL City Centre"}
+  ],
+  EXHIBITIONLOCDATE: [
+    {eCode:"E01", lCode:"L02", eStartDate:"2026-04-01", eEndDate:"2026-04-30"},
+    {eCode:"E02", lCode:"L03", eStartDate:"2026-05-01", eEndDate:"2026-05-02"},
+    {eCode:"E03", lCode:"L01", eStartDate:"2026-06-01", eEndDate:"2026-06-01"}
+  ],
+  ARTOBJECT: [
+    {aoID:"AO01", aoName:"Monalisa", aoType:"Painting", aID:"A01"},
+    {aoID:"AO02", aoName:"Guernica", aoType:"Painting", aID:"A02"},
+    {aoID:"AO03", aoName:"Ancient Vase", aoType:"Sculpture", aID:"A03"},
+    {aoID:"AO04", aoName:"Bronze Mask", aoType:"Artifact", aID:"A04"},
+    {aoID:"AO05", aoName:"Shared Form", aoType:"Painting", aID:"A02"},
+    {aoID:"AO06", aoName:"Shared Form", aoType:"Sculpture", aID:"A03"},
+    {aoID:"AO07", aoName:"Never Exhibited", aoType:"Painting", aID:"A01"}
+  ],
+  ARTEXHIBITED: [
+    {eCode:"E01", lCode:"L02", aoID:"AO01", boothNo:3},
+    {eCode:"E01", lCode:"L02", aoID:"AO03", boothNo:5},
+    {eCode:"E02", lCode:"L03", aoID:"AO02", boothNo:1},
+    {eCode:"E02", lCode:"L03", aoID:"AO03", boothNo:1},
+    {eCode:"E03", lCode:"L01", aoID:"AO04", boothNo:5},
+    {eCode:"E03", lCode:"L01", aoID:"AO05", boothNo:2},
+    {eCode:"E03", lCode:"L01", aoID:"AO06", boothNo:4}
+  ]
+};
+
+function escapeHtml(str){ return String(str||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function toggle(id){ const el=document.getElementById(id); if(el) el.style.display=el.style.display==="block"?"none":"block"; }
+function norm(s){ return String(s||"").toLowerCase().replace(/[“”]/g,"'").replace(/[`"();,]/g," ").replace(/\s+/g," ").trim(); }
+function raw(s){ return String(s||"").toLowerCase().replace(/[“”]/g,"'").replace(/\s+/g," ").trim(); }
+function setFeedback(id, ok, msg){ const el=document.getElementById(id); if(!el)return; el.className="feedback "+(ok?"ok":"no"); el.innerHTML=msg; }
+function checkText(text, groups){
+  const n=norm(text), r=raw(text); const missing=[];
+  for(const group of groups){
+    let found=false;
+    for(const tok of group){ const t=String(tok).toLowerCase(); if(n.includes(t)||r.includes(t)) found=true; }
+    if(!found) missing.push(group.join(" / "));
+  }
+  return {ok:missing.length===0, missing};
+}
+
+function createWarmup(){
+  let html='<table><thead><tr><th>No.</th><th>Question</th><th>Tables needed</th><th>Join condition(s) / approach</th><th>Actions</th></tr></thead><tbody>';
+  DATA.warmup.forEach((w,i)=>{
+    html += `<tr>
+      <td>${i+1}</td><td>${w.question}</td>
+      <td><textarea class="tiny" id="${w.id}_tables" data-save></textarea></td>
+      <td><textarea class="tiny" id="${w.id}_join" data-save></textarea></td>
+      <td><button onclick="checkWarm('${w.id}')">Check</button><br><br><button class="hint" onclick="toggle('${w.id}_hint')">Hint</button><br><br><button class="solution" onclick="toggle('${w.id}_sol')">Solution</button></td>
+    </tr>
+    <tr><td colspan="5"><div id="${w.id}_fb" class="feedback"></div><div id="${w.id}_hint" class="hintBox">${w.hint}</div><div id="${w.id}_sol" class="solutionBox"><strong>Tables:</strong> ${w.tables}<br><strong>Join/approach:</strong> ${w.join}</div></td></tr>`;
+  });
+  html+='</tbody></table>';
+  document.getElementById("warmupArea").innerHTML=html;
+}
+
+function checkWarm(id){
+  const w=DATA.warmup.find(x=>x.id===id);
+  const t=document.getElementById(id+"_tables").value;
+  const j=document.getElementById(id+"_join").value;
+  const tableParts=w.tables.toLowerCase().split(",").map(x=>x.trim()).filter(Boolean);
+  const n=norm(t+" "+j);
+  const missing=tableParts.filter(x=>!n.includes(x.toLowerCase()));
+  const ok=missing.length===0 && (j.trim().length>5);
+  setFeedback(id+"_fb", ok, ok?"Good. Your join path/approach includes the required table(s)." : "Not complete yet. Check table(s): "+missing.join(", ")+" and write a join condition/approach.");
+  updateProgress();
+}
+
+function makeExerciseHTML(ex, type){
+  let extraTop="";
+  if(type==="join"){ extraTop=`<div class="pathBox"><strong>Expected join path:</strong> ${escapeHtml(ex.path)}</div>`; }
+  if(type==="subq"){ extraTop=`<div class="pathBox"><strong>Outer query table:</strong> ${escapeHtml(ex.outer)}<br><strong>Subquery table/condition:</strong> ${escapeHtml(ex.sub)}</div>`; }
+  if(type==="setops"){ extraTop=`<div class="pathBox"><strong>Expected set operation:</strong> ${escapeHtml(ex.op)}</div>`; }
+  if(type==="ra"){ extraTop=`<div class="ra">${escapeHtml(ex.ra)}</div>`; }
+  let reqBlock = type==="ra" ? `
+    <label>Plain-English query request</label>
+    <textarea class="small" id="${ex.id}_request" data-save placeholder="State what this query retrieves..."></textarea>` : `
+    <p><strong>Request:</strong> ${escapeHtml(ex.request)}</p>`;
+  let pathBlock = (type==="join") ? `
+    <label>Tables and join path</label>
+    <textarea class="small" id="${ex.id}_path" data-save placeholder="List tables and join conditions..."></textarea>` : "";
+  let subBlock = (type==="subq") ? `
+    <div class="grid2"><div><label>Outer query table</label><input type="text" id="${ex.id}_outer" data-save></div><div><label>Subquery table/condition</label><input type="text" id="${ex.id}_sub" data-save></div></div>` : "";
+  let setBlock = (type==="setops") ? `
+    <label>Set operation used</label><input type="text" id="${ex.id}_op" data-save placeholder="UNION / UNION ALL / INTERSECT / MINUS / EXCEPT">` : "";
+  return `<div class="exercise" id="box_${ex.id}">
+    <div class="exerciseTitle"><h3>${escapeHtml(ex.label)}</h3><span class="tag">${typeLabel(type)}</span></div>
+    ${extraTop}
+    ${reqBlock}
+    ${pathBlock}
+    ${subBlock}
+    ${setBlock}
+    <label>Equivalent SQL SELECT statement</label>
+    <textarea class="sql" id="${ex.id}_sql" data-save placeholder="SELECT ...&#10;FROM ...&#10;JOIN ... ON ...&#10;WHERE ...;"></textarea>
+    <label>Execution notes/output</label>
+    <textarea class="small" id="${ex.id}_notes" data-save placeholder="Expected columns, row count, errors, or correction notes..."></textarea>
+    <div class="btns">
+      <button onclick="checkExercise('${ex.id}','${type}')">Check SQL</button>
+      <button class="hint" onclick="toggle('${ex.id}_hint')">View Hint</button>
+      <button class="solution" onclick="toggle('${ex.id}_solution')">View Solution</button>
+      <button class="secondary" onclick="runSample('${ex.sampleKey}')">Run Sample Output</button>
+    </div>
+    <div id="${ex.id}_feedback" class="feedback"></div>
+    <div id="${ex.id}_hint" class="hintBox">${escapeHtml(ex.hint)}</div>
+    <div id="${ex.id}_solution" class="solutionBox"><strong>Plain-English request:</strong> ${escapeHtml(ex.request)}<pre>${escapeHtml(ex.sql)}</pre></div>
+    <div id="${ex.sampleKey}_sample" class="sampleBox"></div>
+  </div>`;
+}
+function typeLabel(type){ return {ra:"Relational Algebra → SQL", join:"JOIN approach", subq:"Subquery approach", setops:"Set operation"}[type]||type; }
+
+function createExercises(){
+  document.getElementById("raArea").innerHTML=DATA.ra.map(e=>makeExerciseHTML(e,"ra")).join("");
+  document.getElementById("joinArea").innerHTML=DATA.join.map(e=>makeExerciseHTML(e,"join")).join("");
+  document.getElementById("subqArea").innerHTML=DATA.subq.map(e=>makeExerciseHTML(e,"subq")).join("");
+  document.getElementById("setArea").innerHTML=DATA.setops.map(e=>makeExerciseHTML(e,"setops")).join("");
+}
+
+function getExercise(id,type){
+  return DATA[type==="subq"?"subq":type].find(x=>x.id===id);
+}
+function checkExercise(id,type){
+  const ex=getExercise(id,type);
+  const sql=document.getElementById(id+"_sql").value;
+  const result=checkText(sql, ex.check);
+  let ok=result.ok, msg="";
+  if(!ok){ msg="Not complete yet. Missing or unclear SQL part(s): <strong>"+result.missing.join(", ")+"</strong>."; }
+  else { msg="Good. Your SQL contains the main required parts."; }
+  if(type==="ra"){
+    const req=document.getElementById(id+"_request").value.trim();
+    if(req.length<8){ ok=false; msg += "<br>Also write the plain-English query request."; }
+  }
+  setFeedback(id+"_feedback", ok, msg);
+  updateProgress();
+}
+
+function createDebug(){
+  let html="";
+  DATA.debugs.forEach((d,i)=>{
+    html += `<div class="exercise">
+      <div class="exerciseTitle"><h3>Debug ${i+1}</h3><span class="tag">Find and fix</span></div>
+      <label>Incorrect SQL</label><pre>${escapeHtml(d.bad)}</pre>
+      <label>What is wrong?</label><textarea class="small" id="${d.id}_wrong" data-save></textarea>
+      <label>Corrected SQL</label><textarea class="sql" id="${d.id}_sql" data-save></textarea>
+      <div class="btns">
+        <button onclick="checkDebug('${d.id}')">Check Fix</button>
+        <button class="hint" onclick="toggle('${d.id}_hint')">View Hint</button>
+        <button class="solution" onclick="toggle('${d.id}_solution')">View Solution</button>
+      </div>
+      <div id="${d.id}_feedback" class="feedback"></div>
+      <div id="${d.id}_hint" class="hintBox">${escapeHtml(d.hint)}</div>
+      <div id="${d.id}_solution" class="solutionBox"><strong>What is wrong:</strong> ${escapeHtml(d.wrong)}<pre>${escapeHtml(d.fix)}</pre></div>
+    </div>`;
+  });
+  document.getElementById("debugArea").innerHTML=html;
+}
+function checkDebug(id){
+  const d=DATA.debugs.find(x=>x.id===id);
+  const sql=document.getElementById(id+"_sql").value;
+  const exp=document.getElementById(id+"_wrong").value;
+  const res=checkText(sql,d.check);
+  const ok=res.ok && exp.trim().length>5;
+  setFeedback(id+"_feedback", ok, ok?"Good. Your corrected SQL includes the main fix." : "Not complete yet. Explain the error and include: "+res.missing.join(", "));
+  updateProgress();
+}
+
+function checkAssignment(type){
+  const prefix=type==="join"?"assign_join":"assign_other";
+  const sql=norm(document.getElementById(prefix+"_sql").value);
+  const req=document.getElementById(prefix+"_req").value.trim();
+  const tables=document.getElementById(prefix+"_tables").value.trim();
+  const cols=document.getElementById(prefix+"_cols").value.trim();
+  let ok=false, msg="";
+  if(type==="join"){
+    ok=sql.includes("select") && sql.includes("from") && sql.includes("join") && sql.includes("on") && req.length>8 && tables.length>3 && cols.length>1;
+    msg=ok?"Good. Your assignment includes a JOIN query with request, tables, SQL, and output columns.":"Check that you included a request, tables, output columns, and SQL using SELECT, FROM, JOIN, and ON.";
+  }else{
+    const has=sql.includes(" in ")||sql.includes("exists")||sql.includes("minus")||sql.includes("except")||sql.includes("intersect")||sql.includes("union");
+    ok=sql.includes("select") && sql.includes("from") && has && req.length>8 && tables.length>3 && cols.length>1;
+    msg=ok?"Good. Your second assignment query uses a subquery or set operation.":"Check that you included a request, tables, output columns, and SQL using IN/EXISTS/MINUS/EXCEPT/INTERSECT/UNION.";
+  }
+  setFeedback(prefix+"_feedback", ok, msg);
+  updateProgress();
+}
+
+function createChecklist(){
+  const items=[
+    "Student name, student ID, lab group, and date are filled in.",
+    "Warm-up join-path activity completed.",
+    "All relational algebra expressions translated into SQL.",
+    "Plain-English request stated for each expression.",
+    "Join approach questions completed.",
+    "Subquery approach questions completed.",
+    "Set operation questions completed.",
+    "Execution notes/output or error corrections recorded.",
+    "Property database assignment includes student ID and SQL statements."
+  ];
+  document.getElementById("checklist").innerHTML=items.map((t,i)=>`<label><input type="checkbox" id="chk_${i+1}" data-save> ${t}</label>`).join("");
+}
+
+function initSave(){
+  document.querySelectorAll("[data-save]").forEach(el=>{
+    if(!el.id)return;
+    const key="lab10_"+el.id;
+    const saved=localStorage.getItem(key);
+    if(saved!==null){ if(el.type==="checkbox") el.checked=saved==="true"; else el.value=saved; }
+    el.addEventListener("input",()=>{ localStorage.setItem(key, el.type==="checkbox"?(el.checked?"true":"false"):el.value); updateProgress(); });
+    el.addEventListener("change",()=>{ localStorage.setItem(key, el.type==="checkbox"?(el.checked?"true":"false"):el.value); updateProgress(); });
+  });
+}
+
+function updateProgress(){
+  const items=[...document.querySelectorAll("[data-save]")];
+  if(!items.length)return;
+  let filled=0;
+  items.forEach(el=>{ if(el.type==="checkbox"){ if(el.checked)filled++; } else if((el.value||"").trim().length>0) filled++; });
+  const pct=Math.round(filled/items.length*100);
+  document.getElementById("progressInner").style.width=pct+"%";
+  document.getElementById("progressText").textContent=`Progress: ${pct}% (${filled}/${items.length} fields completed)`;
+}
+
+function renderTable(cols, rows){
+  let h='<table><thead><tr>'+cols.map(c=>`<th>${c}</th>`).join("")+'</tr></thead><tbody>';
+  if(!rows.length) h+=`<tr><td colspan="${cols.length}">No rows returned.</td></tr>`;
+  rows.forEach(r=>{ h+='<tr>'+cols.map(c=>`<td>${r[c]===null||r[c]===undefined?"<em>NULL</em>":escapeHtml(r[c])}</td>`).join("")+'</tr>'; });
+  return h+'</tbody></table>';
+}
+function find(table, pred){ return sampleData[table].filter(pred); }
+function runSample(key){
+  let cols=[],rows=[];
+  const A=sampleData.ARTIST, AO=sampleData.ARTOBJECT, AE=sampleData.ARTEXHIBITED, E=sampleData.EXHIBITION, L=sampleData.LOCATION, ELD=sampleData.EXHIBITIONLOCDATE;
+  const getArtist=id=>A.find(x=>x.aID===id), getObj=id=>AO.find(x=>x.aoID===id), getEx=id=>E.find(x=>x.eCode===id), getLoc=id=>L.find(x=>x.lCode===id);
+  switch(key){
+    case "ra1a": rows=AO.map(ao=>({aName:getArtist(ao.aID)?.aName, aoName:ao.aoName})); cols=["aName","aoName"]; break;
+    case "ra1b": rows=AE.map(ae=>({ae, ao:getObj(ae.aoID), e:getEx(ae.eCode)})).filter(x=>x.ao && x.ao.aoType!=="Painting").map(x=>({aoName:x.ao.aoName,eName:x.e.eName})); cols=["aoName","eName"]; break;
+    case "ra1c": case "j2a": case "s3a":
+      rows=ELD.map(eld=>({eld,l:getLoc(eld.lCode),e:getEx(eld.eCode)})).filter(x=>(x.l.lAddress.includes("Kuala Lumpur")||x.l.lAddress.includes("KL")) && (new Date(x.eld.eEndDate)-new Date(x.eld.eStartDate))/(1000*3600*24)>1);
+      if(key==="ra1c"){rows=rows.map(x=>({eName:x.e.eName})); cols=["eName"];} else {rows=rows.map(x=>({eStartDate:x.eld.eStartDate,eEndDate:x.eld.eEndDate})); cols=["eStartDate","eEndDate"];} break;
+    case "ra1d": rows=[]; AO.forEach(ao=>{ const matches=AE.filter(ae=>ae.aoID===ao.aoID); if(matches.length) matches.forEach(ae=>rows.push({aoName:ao.aoName,eCode:ae.eCode,lCode:ae.lCode})); else rows.push({aoName:ao.aoName,eCode:null,lCode:null}); }); cols=["aoName","eCode","lCode"]; break;
+    case "ra1e": { const exhibited=new Set(AE.map(x=>x.aoID)); rows=AO.filter(x=>!exhibited.has(x.aoID)).map(x=>({aoID:x.aoID})); cols=["aoID"]; break; }
+    case "ra1f": { const b5=new Set(AE.filter(x=>x.boothNo===5).map(x=>x.aoID)); const b1=new Set(AE.filter(x=>x.boothNo===1).map(x=>x.aoID)); rows=[...b5].filter(x=>b1.has(x)).map(aoID=>({aoID})); cols=["aoID"]; break; }
+    case "j2b": case "s3b": { const ids=new Set(AO.filter(x=>x.aoType==="Painting").map(x=>x.aID)); rows=A.filter(a=>ids.has(a.aID)).map(a=>({aName:a.aName})); cols=["aName"]; break; }
+    case "j2c": case "s3c": { const ids=new Set(AO.filter(x=>x.aoName==="Monalisa").map(x=>x.aoID)); rows=[...new Set(AE.filter(x=>ids.has(x.aoID)).map(x=>x.eCode))].map(eCode=>({eCode})); cols=["eCode"]; break; }
+    case "set4a": { const p=new Set(AO.filter(x=>x.aoType==="Painting").map(x=>x.aoName)); const s=new Set(AO.filter(x=>x.aoType==="Sculpture").map(x=>x.aoName)); rows=[...p].filter(x=>s.has(x)).map(aoName=>({aoName})); cols=["aoName"]; break; }
+    case "set4b": rows=A.filter(a=>a.aCountry==="Italy").map(a=>({sortOrder:1,aName:a.aName})).concat(A.filter(a=>a.aCountry==="Egypt").map(a=>({sortOrder:2,aName:a.aName}))).sort((a,b)=>a.sortOrder-b.sortOrder || a.aName.localeCompare(b.aName)); cols=["sortOrder","aName"]; break;
+  }
+  const el=document.getElementById(key+"_sample");
+  if(el){ el.style.display="block"; el.innerHTML="<strong>Sample output using built-in practice data:</strong>"+renderTable(cols,rows); }
+}
+
+function exportAnswers(){
+  const lines=[];
+  lines.push("LAB #10 SQL SELECT STATEMENT - MULTIPLE TABLES");
+  lines.push("TEB1143 Database Systems");
+  lines.push("============================================");
+  lines.push(`Student Name: ${document.getElementById("studentName").value||""}`);
+  lines.push(`Student ID: ${document.getElementById("studentId").value||""}`);
+  lines.push(`Lab Group: ${document.getElementById("labGroup").value||""}`);
+  lines.push(`Date: ${document.getElementById("labDate").value||""}`);
+  lines.push("");
+  lines.push("WARM-UP JOIN PATHS");
+  DATA.warmup.forEach((w,i)=>{
+    lines.push(`${i+1}. ${w.question}`);
+    lines.push(`Tables: ${document.getElementById(w.id+"_tables").value||""}`);
+    lines.push(`Join/approach: ${document.getElementById(w.id+"_join").value||""}`);
+  });
+  const sections=[["RELATIONAL ALGEBRA TO SQL",DATA.ra],["JOIN APPROACH",DATA.join],["SUBQUERY APPROACH",DATA.subq],["SET OPERATIONS",DATA.setops]];
+  sections.forEach(([title,arr])=>{
+    lines.push(""); lines.push(title); lines.push("--------------------------------------------");
+    arr.forEach(ex=>{
+      lines.push(ex.label+" | "+(ex.ra||ex.request));
+      if(document.getElementById(ex.id+"_request")) lines.push("Plain-English request: "+document.getElementById(ex.id+"_request").value);
+      if(document.getElementById(ex.id+"_path")) lines.push("Join path: "+document.getElementById(ex.id+"_path").value);
+      if(document.getElementById(ex.id+"_outer")) lines.push("Outer query: "+document.getElementById(ex.id+"_outer").value);
+      if(document.getElementById(ex.id+"_sub")) lines.push("Subquery: "+document.getElementById(ex.id+"_sub").value);
+      if(document.getElementById(ex.id+"_op")) lines.push("Set operation: "+document.getElementById(ex.id+"_op").value);
+      lines.push("SQL:");
+      lines.push(document.getElementById(ex.id+"_sql").value||"");
+      lines.push("Execution notes:");
+      lines.push(document.getElementById(ex.id+"_notes").value||"");
+      lines.push("");
+    });
+  });
+  lines.push("DEBUGGING");
+  DATA.debugs.forEach((d,i)=>{
+    lines.push(`Debug ${i+1}: ${d.bad}`);
+    lines.push("What is wrong: "+(document.getElementById(d.id+"_wrong").value||""));
+    lines.push("Corrected SQL:");
+    lines.push(document.getElementById(d.id+"_sql").value||"");
+  });
+  lines.push("");
+  lines.push("PROPERTY DATABASE ASSIGNMENT");
+  lines.push("A: JOIN query");
+  lines.push("Request: "+(document.getElementById("assign_join_req").value||""));
+  lines.push("Tables: "+(document.getElementById("assign_join_tables").value||""));
+  lines.push("SQL:");
+  lines.push(document.getElementById("assign_join_sql").value||"");
+  lines.push("Expected columns: "+(document.getElementById("assign_join_cols").value||""));
+  lines.push("B: Subquery or set-operation query");
+  lines.push("Request: "+(document.getElementById("assign_other_req").value||""));
+  lines.push("Tables: "+(document.getElementById("assign_other_tables").value||""));
+  lines.push("SQL:");
+  lines.push(document.getElementById("assign_other_sql").value||"");
+  lines.push("Expected columns: "+(document.getElementById("assign_other_cols").value||""));
+  const blob=new Blob([lines.join("\n")],{type:"text/plain;charset=utf-8"});
+  const a=document.createElement("a");
+  const sid=(document.getElementById("studentId").value||"student").replace(/[^a-z0-9_-]+/gi,"_");
+  a.href=URL.createObjectURL(blob);
+  a.download=`Lab10_SQL_SELECT_Multiple_Tables_Submission_${sid}.txt`;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+function clearSaved(){
+  if(!confirm("Clear all saved answers for this Lab #10 page?"))return;
+  Object.keys(localStorage).forEach(k=>{ if(k.startsWith("lab10_")) localStorage.removeItem(k); });
+  location.reload();
+}
+
+document.addEventListener("DOMContentLoaded",()=>{
+  createWarmup();
+  createExercises();
+  createDebug();
+  createChecklist();
+  initSave();
+  updateProgress();
+});
+</script>
+
+<!-- Added for GitHub Pages course portal -->
+<style>
+  .course-portal-actions{position:fixed;left:18px;bottom:18px;z-index:99999;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-family:Arial,Helvetica,sans-serif}
+  .course-portal-actions a{text-decoration:none;background:#0f5b8f;color:#fff;border-radius:999px;padding:9px 13px;font-weight:700;font-size:13px;box-shadow:0 5px 18px rgba(15,23,42,.22)}
+  .course-portal-actions a.secondary{background:#0f766e}
+  @media print{.course-portal-actions{display:none!important}}
+</style>
+<div class="course-portal-actions" aria-label="Course portal actions">
+  <a href="../index.html" title="Back to all labs">All Labs</a>
+  <a class="secondary" href="../submit.html?lab=Lab%2010" title="Submit result for Lab 10: SQL SELECT Statement – Multiple Tables">Submit Result</a>
+</div>
+
+</body>
+</html>

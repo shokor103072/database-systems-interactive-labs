@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lab #7 SQL DDL Interactive Lab</title>
+<style>
+:root {
+  --bg: #f5f7fb; --card: #ffffff; --ink: #172033; --muted: #5f6b7a; --brand: #0f5b8f; --brand2: #1976b8; --soft: #eaf4fb; --line: #d7e1ea; --good: #0d7a48; --bad: #b3261e; --warn: #9a6700; --code: #111827;
+}
+* { box-sizing: border-box; }
+body { margin:0; font-family: Arial, Helvetica, sans-serif; background:var(--bg); color:var(--ink); line-height:1.45; }
+header { background:linear-gradient(135deg,var(--brand),#06344f); color:white; padding:28px 20px; }
+.header-inner { max-width:1180px; margin:auto; }
+h1 { margin:0 0 8px; font-size:32px; }
+.subtitle { margin:0; opacity:.94; font-size:16px; }
+nav { position:sticky; top:0; z-index:20; background:white; border-bottom:1px solid var(--line); box-shadow:0 2px 8px rgba(0,0,0,.05); }
+.nav-inner { max-width:1180px; margin:auto; display:flex; flex-wrap:wrap; gap:8px; padding:10px 12px; align-items:center; }
+nav a, .small-btn { text-decoration:none; color:var(--brand); border:1px solid var(--line); background:#fff; padding:8px 10px; border-radius:999px; font-weight:600; font-size:13px; cursor:pointer; }
+nav a:hover, .small-btn:hover { background:var(--soft); }
+main { max-width:1180px; margin:22px auto; padding:0 14px 90px; }
+section { background:var(--card); border:1px solid var(--line); border-radius:16px; margin:18px 0; padding:22px; box-shadow:0 5px 18px rgba(32,42,54,.06); }
+h2 { margin:0 0 12px; color:var(--brand); font-size:24px; }
+h3 { color:#1f4e79; margin-top:22px; }
+h4 { margin:8px 0; }
+.lead { color:var(--muted); }
+.grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap:14px; }
+.two-col { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+@media(max-width:800px) { .two-col { grid-template-columns:1fr; } }
+.card, .task-card, .mini-card { border:1px solid var(--line); border-radius:14px; background:#fff; padding:16px; }
+.task-card { margin:14px 0; }
+.mini-card { margin:10px 0; }
+.info { background:var(--soft); border-left:5px solid var(--brand2); padding:14px; border-radius:10px; margin:14px 0; }
+.warning { background:#fff8e6; border-left:5px solid var(--warn); padding:14px; border-radius:10px; margin:14px 0; }
+.successbox { background:#edfdf4; border-left:5px solid var(--good); padding:14px; border-radius:10px; margin:14px 0; }
+table { width:100%; border-collapse:collapse; margin:12px 0; }
+th, td { border:1px solid var(--line); padding:9px; vertical-align:top; }
+th { background:#dcecf7; text-align:left; }
+tr:nth-child(even) td { background:#fbfdff; }
+input, textarea, select { width:100%; border:1px solid #c9d6e2; border-radius:9px; padding:9px; font:inherit; background:#fff; }
+textarea { font-family: Consolas, 'Courier New', monospace; line-height:1.35; resize:vertical; min-height:80px; }
+.sqlbox { background:#0f172a; color:#f8fafc; border-color:#334155; }
+button { border:none; background:var(--brand); color:#fff; padding:9px 12px; border-radius:9px; cursor:pointer; font-weight:700; margin:4px 4px 4px 0; }
+button:hover { background:#08466f; }
+button.secondary { background:#576b7b; }
+button.secondary:hover { background:#415160; }
+button.good { background:var(--good); }
+button.warn { background:var(--warn); }
+.button-row { margin-top:8px; display:flex; flex-wrap:wrap; gap:4px; }
+.feedback { margin-top:8px; padding:8px; border-radius:8px; display:none; }
+.feedback.ok { display:block; background:#e9f8ef; color:#0b6b3d; border:1px solid #b7e5ca; }
+.feedback.partial { display:block; background:#fff8e6; color:#8a5a00; border:1px solid #f1d389; }
+.feedback.no { display:block; background:#fff0f0; color:#a11b16; border:1px solid #efb4b0; }
+.solution { background:#f3f6fa; border:1px solid var(--line); border-radius:10px; padding:12px; overflow:auto; white-space:pre-wrap; color:#111827; }
+.hidden { display:none; }
+.schema-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px,1fr)); gap:12px; }
+.schema-table { border:2px solid #9cc7e2; border-radius:12px; overflow:hidden; background:#fff; }
+.schema-title { background:#1f6f9f; color:#fff; font-weight:700; padding:9px; }
+.schema-body { padding:10px; font-family:Consolas, 'Courier New', monospace; }
+.pk { text-decoration: underline; font-weight:700; }
+.fk { font-style:italic; color:#5b2aa0; }
+.progress-wrap { background:#dbe5ee; height:16px; border-radius:20px; overflow:hidden; width:210px; }
+.progress-bar { height:100%; width:0%; background:linear-gradient(90deg,#10b981,#0f5b8f); transition:.25s; }
+.progress-text { font-size:13px; font-weight:700; color:#26384a; }
+.toolbar { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--line); box-shadow:0 -4px 14px rgba(0,0,0,.08); z-index:30; }
+.toolbar-inner { max-width:1180px; margin:auto; padding:9px 14px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; }
+.operator-card { border-left:5px solid var(--brand2); }
+.code-sample { background:#111827; color:#f8fafc; border-radius:10px; padding:12px; overflow:auto; font-family:Consolas, 'Courier New', monospace; }
+.badge { display:inline-block; background:#e7f1fb; color:#0d4f7b; border:1px solid #bad7ea; padding:4px 8px; border-radius:999px; font-size:12px; font-weight:700; margin:3px; }
+.drop-list { list-style:none; padding:0; margin:0; }
+.drop-list li { display:flex; justify-content:space-between; align-items:center; border:1px solid var(--line); background:#fbfdff; margin:6px 0; padding:8px; border-radius:9px; }
+.drop-list .move button { padding:5px 8px; }
+.summary-area { min-height:180px; white-space:pre-wrap; font-family:Consolas, 'Courier New', monospace; }
+@media print { nav, .toolbar, button, .button-row { display:none !important; } body { background:white; } section { box-shadow:none; page-break-inside:avoid; } .hidden { display:block; } textarea { border:1px solid #999; color:#000; background:#fff; } }
+</style>
+</head>
+<body>
+<header><div class="header-inner"><h1>LAB #7 Interactive Tutorial: SQL Data Definition Language (DDL)</h1><p class="subtitle">TEB1143 Database Systems — Learn by doing: create tables, add constraints, alter tables, drop tables safely, and build a complete assignment script.</p></div></header>
+<nav><div class="nav-inner">
+  <a href="#student">Student Info</a><a href="#notes">DDL Notes</a><a href="#warmup">Warm-up</a><a href="#art">Art Exhibition</a><a href="#constraints">Constraints</a><a href="#drop">Drop Order</a><a href="#dance">Assignment</a><a href="#submit">Export</a>
+  <span class="progress-text" id="progressText">Progress: 0%</span><div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+</div></nav>
+<main>
+<section id="student">
+  <h2>Student Details</h2>
+  <div class="grid">
+    <label>Student Name<input id="studentName" class="answer" data-label="Student Name"></label>
+    <label>Student ID<input id="studentID" class="answer" data-label="Student ID"></label>
+    <label>Lab Group<input id="labGroup" class="answer" data-label="Lab Group"></label>
+    <label>Date<input id="labDate" class="answer" data-label="Date" placeholder="e.g., 9/6/2026"></label>
+    <label>Tutor/Lecturer<input id="tutorName" class="answer" data-label="Tutor/Lecturer"></label>
+    <label>Submission Status<select id="submissionStatus" class="answer" data-label="Submission Status"><option value="">Select status</option><option>Draft</option><option>Ready to submit</option><option>Submitted</option></select></label>
+  </div>
+  <div class="info"><b>How to use this file:</b> complete each activity step by step. Use <b>Hint</b> first if you are stuck, then <b>Check</b>. Use <b>View Solution</b> only after trying. Your answers are saved in this browser automatically.</div>
+</section>
+
+<section id="notes">
+  <h2>1. Short Notes: DDL Commands</h2>
+  <p class="lead">DDL is used to define or change the structure of a database. In this lab, you will work with <b>CREATE TABLE</b>, <b>DROP TABLE</b>, <b>ALTER TABLE</b>, and table constraints.</p>
+  <div class="grid">
+    <div class="card operator-card"><h3>CREATE TABLE</h3><p>Create a new table structure.</p><pre class="code-sample">CREATE TABLE tableName (
+  columnName datatype,
+  CONSTRAINT pk_name PRIMARY KEY (columnName)
+);</pre><span class="badge">Create parent tables first</span></div>
+    <div class="card operator-card"><h3>DROP TABLE</h3><p>Delete a table structure and its data.</p><pre class="code-sample">DROP TABLE tableName;</pre><span class="badge">Drop child tables first</span></div>
+    <div class="card operator-card"><h3>ALTER TABLE ADD</h3><p>Add a new column or constraint.</p><pre class="code-sample">ALTER TABLE tableName ADD columnName datatype;</pre></div>
+    <div class="card operator-card"><h3>ALTER TABLE MODIFY</h3><p>Change datatype, size, or null rule.</p><pre class="code-sample">ALTER TABLE tableName MODIFY columnName datatype;</pre></div>
+    <div class="card operator-card"><h3>ALTER TABLE DROP</h3><p>Remove a column.</p><pre class="code-sample">ALTER TABLE tableName DROP COLUMN columnName;</pre></div>
+    <div class="card operator-card"><h3>Constraints</h3><p>Rules that protect data integrity.</p><pre class="code-sample">PRIMARY KEY
+FOREIGN KEY
+UNIQUE
+NOT NULL
+CHECK</pre></div>
+  </div>
+  <h3>Guided Method for Writing DDL from a Relational Schema</h3>
+  <table><tr><th>Step</th><th>Action</th><th>Student checkpoint</th></tr>
+  <tr><td>1</td><td>List every relation/table name.</td><td>Do I know all tables?</td></tr>
+  <tr><td>2</td><td>Identify the primary key attribute(s).</td><td>Single PK or composite PK?</td></tr>
+  <tr><td>3</td><td>Identify foreign keys and parent tables.</td><td>Which table must already exist?</td></tr>
+  <tr><td>4</td><td>Choose data types and sizes.</td><td>Text, number, or date?</td></tr>
+  <tr><td>5</td><td>Create parent tables first, then child tables.</td><td>Will any FK fail because the parent does not exist?</td></tr>
+  <tr><td>6</td><td>Add PK and FK constraints.</td><td>Are composite keys handled correctly?</td></tr>
+  <tr><td>7</td><td>Add UNIQUE, NOT NULL, CHECK constraints.</td><td>What data rules are needed?</td></tr>
+  <tr><td>8</td><td>Test and fix the script.</td><td>Are table order and datatypes consistent?</td></tr></table>
+  <div class="warning"><b>DBMS note:</b> Different tools may use slightly different syntax. This lab uses common SQL with MySQL/Oracle-style examples. Keep the same logic if your lab tool needs small syntax changes.</div>
+</section>
+
+<section id="warmup">
+  <h2>2. Warm-Up Activity: Match the DDL Statement to the Task</h2>
+  <p>Write the correct DDL command or statement. Then check your answer.</p>
+  <table><tr><th>No.</th><th>Task</th><th>Your DDL command / statement</th><th>Check</th></tr><tr class="task" id="task_w1"><td>1</td><td>Create the ARTIST table.</td><td><input id="w1" class="answer" data-label="Warm-up 1: Create the ARTIST table." placeholder="Write the DDL statement" /></td><td><button type="button" data-action="check" data-task="w1">Check</button> <button type="button" data-action="solution" data-task="w1">Solution</button><div id="fb_w1" class="feedback"></div><pre id="sol_w1" class="solution hidden"></pre></td></tr><tr class="task" id="task_w2"><td>2</td><td>Remove the EXHIBITION table from the database.</td><td><input id="w2" class="answer" data-label="Warm-up 2: Remove the EXHIBITION table from the database." placeholder="Write the DDL statement" /></td><td><button type="button" data-action="check" data-task="w2">Check</button> <button type="button" data-action="solution" data-task="w2">Solution</button><div id="fb_w2" class="feedback"></div><pre id="sol_w2" class="solution hidden"></pre></td></tr><tr class="task" id="task_w3"><td>3</td><td>Add a column named email to the ARTIST table.</td><td><input id="w3" class="answer" data-label="Warm-up 3: Add a column named email to the ARTIST table." placeholder="Write the DDL statement" /></td><td><button type="button" data-action="check" data-task="w3">Check</button> <button type="button" data-action="solution" data-task="w3">Solution</button><div id="fb_w3" class="feedback"></div><pre id="sol_w3" class="solution hidden"></pre></td></tr><tr class="task" id="task_w4"><td>4</td><td>Change aName to allow 80 characters.</td><td><input id="w4" class="answer" data-label="Warm-up 4: Change aName to allow 80 characters." placeholder="Write the DDL statement" /></td><td><button type="button" data-action="check" data-task="w4">Check</button> <button type="button" data-action="solution" data-task="w4">Solution</button><div id="fb_w4" class="feedback"></div><pre id="sol_w4" class="solution hidden"></pre></td></tr><tr class="task" id="task_w5"><td>5</td><td>Make aID the primary key of ARTIST.</td><td><input id="w5" class="answer" data-label="Warm-up 5: Make aID the primary key of ARTIST." placeholder="Write the DDL statement" /></td><td><button type="button" data-action="check" data-task="w5">Check</button> <button type="button" data-action="solution" data-task="w5">Solution</button><div id="fb_w5" class="feedback"></div><pre id="sol_w5" class="solution hidden"></pre></td></tr><tr class="task" id="task_w6"><td>6</td><td>Make ARTOBJECT.aID reference ARTIST.aID.</td><td><input id="w6" class="answer" data-label="Warm-up 6: Make ARTOBJECT.aID reference ARTIST.aID." placeholder="Write the DDL statement" /></td><td><button type="button" data-action="check" data-task="w6">Check</button> <button type="button" data-action="solution" data-task="w6">Solution</button><div id="fb_w6" class="feedback"></div><pre id="sol_w6" class="solution hidden"></pre></td></tr><tr class="task" id="task_w7"><td>7</td><td>Make boothNo greater than 0.</td><td><input id="w7" class="answer" data-label="Warm-up 7: Make boothNo greater than 0." placeholder="Write the DDL statement" /></td><td><button type="button" data-action="check" data-task="w7">Check</button> <button type="button" data-action="solution" data-task="w7">Solution</button><div id="fb_w7" class="feedback"></div><pre id="sol_w7" class="solution hidden"></pre></td></tr><tr class="task" id="task_w8"><td>8</td><td>Make eName unique.</td><td><input id="w8" class="answer" data-label="Warm-up 8: Make eName unique." placeholder="Write the DDL statement" /></td><td><button type="button" data-action="check" data-task="w8">Check</button> <button type="button" data-action="solution" data-task="w8">Solution</button><div id="fb_w8" class="feedback"></div><pre id="sol_w8" class="solution hidden"></pre></td></tr></table>
+</section>
+
+<section id="art">
+  <h2>3. Main Lab Exercise 1: Art Exhibition DDL</h2>
+  <p class="lead">Use the following 3NF relational schema to create tables and constraints for the art exhibition database.</p>
+  <div class="schema-grid">
+    <div class="schema-table"><div class="schema-title">LOCATION</div><div class="schema-body"><span class="pk">lCode</span>, lName, lAddress</div></div>
+    <div class="schema-table"><div class="schema-title">ARTIST</div><div class="schema-body"><span class="pk">aID</span>, aName, aCountry</div></div>
+    <div class="schema-table"><div class="schema-title">EXHIBITION</div><div class="schema-body"><span class="pk">eCode</span>, eName</div></div>
+    <div class="schema-table"><div class="schema-title">EXHIBITIONLOCDATE</div><div class="schema-body"><span class="pk fk">eCode</span>, <span class="pk fk">lCode</span>, eStartDate, eEndDate</div></div>
+    <div class="schema-table"><div class="schema-title">ARTOBJECT</div><div class="schema-body"><span class="pk">aoID</span>, aoName, aoType, <span class="fk">aID</span></div></div>
+    <div class="schema-table"><div class="schema-title">ARTEXHIBITED</div><div class="schema-body"><span class="pk fk">eCode</span>, <span class="pk fk">lCode</span>, <span class="pk fk">aoID</span>, boothNo</div></div>
+  </div>
+
+  <h3>3.1 Activity A: Identify Tables, Keys, and Dependencies</h3>
+  <p>Before writing SQL, fill in the planning table. This helps prevent foreign-key order mistakes.</p>
+  <table><tr><th>Table</th><th>Attributes</th><th>Primary key</th><th>Foreign key(s)</th><th>Parent table(s)</th><th>Action</th></tr><tr class="task plan-row" data-table="LOCATION"><td><b>LOCATION</b></td>
+    <td><input id="plan_LOCATION_attrs" class="answer" data-label="LOCATION attributes" placeholder="Attributes" /></td>
+    <td><input id="plan_LOCATION_pk" class="answer" data-label="LOCATION primary key" placeholder="Primary key" /></td>
+    <td><input id="plan_LOCATION_fk" class="answer" data-label="LOCATION foreign key(s)" placeholder="Foreign key(s) or -" /></td>
+    <td><input id="plan_LOCATION_parent" class="answer" data-label="LOCATION parent table(s)" placeholder="Parent table(s) or -" /></td>
+    <td><button type="button" data-action="check-plan" data-table="LOCATION">Check</button><button type="button" data-action="fill-plan" data-table="LOCATION">Show</button><div id="fb_plan_LOCATION" class="feedback"></div></td></tr><tr class="task plan-row" data-table="ARTIST"><td><b>ARTIST</b></td>
+    <td><input id="plan_ARTIST_attrs" class="answer" data-label="ARTIST attributes" placeholder="Attributes" /></td>
+    <td><input id="plan_ARTIST_pk" class="answer" data-label="ARTIST primary key" placeholder="Primary key" /></td>
+    <td><input id="plan_ARTIST_fk" class="answer" data-label="ARTIST foreign key(s)" placeholder="Foreign key(s) or -" /></td>
+    <td><input id="plan_ARTIST_parent" class="answer" data-label="ARTIST parent table(s)" placeholder="Parent table(s) or -" /></td>
+    <td><button type="button" data-action="check-plan" data-table="ARTIST">Check</button><button type="button" data-action="fill-plan" data-table="ARTIST">Show</button><div id="fb_plan_ARTIST" class="feedback"></div></td></tr><tr class="task plan-row" data-table="EXHIBITION"><td><b>EXHIBITION</b></td>
+    <td><input id="plan_EXHIBITION_attrs" class="answer" data-label="EXHIBITION attributes" placeholder="Attributes" /></td>
+    <td><input id="plan_EXHIBITION_pk" class="answer" data-label="EXHIBITION primary key" placeholder="Primary key" /></td>
+    <td><input id="plan_EXHIBITION_fk" class="answer" data-label="EXHIBITION foreign key(s)" placeholder="Foreign key(s) or -" /></td>
+    <td><input id="plan_EXHIBITION_parent" class="answer" data-label="EXHIBITION parent table(s)" placeholder="Parent table(s) or -" /></td>
+    <td><button type="button" data-action="check-plan" data-table="EXHIBITION">Check</button><button type="button" data-action="fill-plan" data-table="EXHIBITION">Show</button><div id="fb_plan_EXHIBITION" class="feedback"></div></td></tr><tr class="task plan-row" data-table="EXHIBITIONLOCDATE"><td><b>EXHIBITIONLOCDATE</b></td>
+    <td><input id="plan_EXHIBITIONLOCDATE_attrs" class="answer" data-label="EXHIBITIONLOCDATE attributes" placeholder="Attributes" /></td>
+    <td><input id="plan_EXHIBITIONLOCDATE_pk" class="answer" data-label="EXHIBITIONLOCDATE primary key" placeholder="Primary key" /></td>
+    <td><input id="plan_EXHIBITIONLOCDATE_fk" class="answer" data-label="EXHIBITIONLOCDATE foreign key(s)" placeholder="Foreign key(s) or -" /></td>
+    <td><input id="plan_EXHIBITIONLOCDATE_parent" class="answer" data-label="EXHIBITIONLOCDATE parent table(s)" placeholder="Parent table(s) or -" /></td>
+    <td><button type="button" data-action="check-plan" data-table="EXHIBITIONLOCDATE">Check</button><button type="button" data-action="fill-plan" data-table="EXHIBITIONLOCDATE">Show</button><div id="fb_plan_EXHIBITIONLOCDATE" class="feedback"></div></td></tr><tr class="task plan-row" data-table="ARTOBJECT"><td><b>ARTOBJECT</b></td>
+    <td><input id="plan_ARTOBJECT_attrs" class="answer" data-label="ARTOBJECT attributes" placeholder="Attributes" /></td>
+    <td><input id="plan_ARTOBJECT_pk" class="answer" data-label="ARTOBJECT primary key" placeholder="Primary key" /></td>
+    <td><input id="plan_ARTOBJECT_fk" class="answer" data-label="ARTOBJECT foreign key(s)" placeholder="Foreign key(s) or -" /></td>
+    <td><input id="plan_ARTOBJECT_parent" class="answer" data-label="ARTOBJECT parent table(s)" placeholder="Parent table(s) or -" /></td>
+    <td><button type="button" data-action="check-plan" data-table="ARTOBJECT">Check</button><button type="button" data-action="fill-plan" data-table="ARTOBJECT">Show</button><div id="fb_plan_ARTOBJECT" class="feedback"></div></td></tr><tr class="task plan-row" data-table="ARTEXHIBITED"><td><b>ARTEXHIBITED</b></td>
+    <td><input id="plan_ARTEXHIBITED_attrs" class="answer" data-label="ARTEXHIBITED attributes" placeholder="Attributes" /></td>
+    <td><input id="plan_ARTEXHIBITED_pk" class="answer" data-label="ARTEXHIBITED primary key" placeholder="Primary key" /></td>
+    <td><input id="plan_ARTEXHIBITED_fk" class="answer" data-label="ARTEXHIBITED foreign key(s)" placeholder="Foreign key(s) or -" /></td>
+    <td><input id="plan_ARTEXHIBITED_parent" class="answer" data-label="ARTEXHIBITED parent table(s)" placeholder="Parent table(s) or -" /></td>
+    <td><button type="button" data-action="check-plan" data-table="ARTEXHIBITED">Check</button><button type="button" data-action="fill-plan" data-table="ARTEXHIBITED">Show</button><div id="fb_plan_ARTEXHIBITED" class="feedback"></div></td></tr></table>
+
+  <h3>3.2 Activity B: Choose Data Types</h3>
+  <p>Choose suitable SQL data types. Use reasonable sizes, not necessarily exactly the same as the solution.</p>
+  <table><tr><th>Attribute</th><th>Suggested data type</th><th>Reason</th><th>Constraint, if any</th><th>Action</th></tr><tr class="task dtype-row" data-attr="lCode"><td><b>lCode</b></td>
+    <td><input id="dtype_lCode" class="answer" data-label="Data type for lCode" placeholder="e.g., VARCHAR(10), DATE, INT" /></td>
+    <td><input id="dtype_reason_lCode" class="answer" data-label="Reason for lCode" placeholder="Why this type?" /></td>
+    <td><input id="dtype_constraint_lCode" class="answer" data-label="Constraint for lCode" placeholder="PK / FK / NOT NULL / CHECK / none" /></td>
+    <td><button type="button" data-action="check-dtype" data-attr="lCode">Check</button><button type="button" data-action="fill-dtype" data-attr="lCode">Show</button><div id="fb_dtype_lCode" class="feedback"></div></td></tr><tr class="task dtype-row" data-attr="lName"><td><b>lName</b></td>
+    <td><input id="dtype_lName" class="answer" data-label="Data type for lName" placeholder="e.g., VARCHAR(10), DATE, INT" /></td>
+    <td><input id="dtype_reason_lName" class="answer" data-label="Reason for lName" placeholder="Why this type?" /></td>
+    <td><input id="dtype_constraint_lName" class="answer" data-label="Constraint for lName" placeholder="PK / FK / NOT NULL / CHECK / none" /></td>
+    <td><button type="button" data-action="check-dtype" data-attr="lName">Check</button><button type="button" data-action="fill-dtype" data-attr="lName">Show</button><div id="fb_dtype_lName" class="feedback"></div></td></tr><tr class="task dtype-row" data-attr="lAddress"><td><b>lAddress</b></td>
+    <td><input id="dtype_lAddress" class="answer" data-label="Data type for lAddress" placeholder="e.g., VARCHAR(10), DATE, INT" /></td>
+    <td><input id="dtype_reason_lAddress" class="answer" data-label="Reason for lAddress" placeholder="Why this type?" /></td>
+    <td><input id="dtype_constraint_lAddress" class="answer" data-label="Constraint for lAddress" placeholder="PK / FK / NOT NULL / CHECK / none" /></td>
+    <td><button type="button" data-action="check-dtype" data-attr="lAddress">Check</button><button type="button" data-action="fill-dtype" data-attr="lAddress">Show</button><div id="fb_dtype_lAddress" class="feedback"></div></td></tr><tr class="task dtype-row" data-attr="aID"><td><b>aID</b></td>
+    <td><input id="dtype_aID" class="answer" data-label="Data type for aID" placeholder="e.g., VARCHAR(10), DATE, INT" /></td>
+    <td><input id="dtype_reason_aID" class="answer" data-label="Reason for aID" placeholder="Why this type?" /></td>
+    <td><input id="dtype_constraint_aID" class="answer" data-label="Constraint for aID" placeholder="PK / FK / NOT NULL / CHECK / none" /></td>
+    <td><button type="button" data-action="check-dtype" data-attr="aID">Check</button><button type="button" data-action="fill-dtype" data-attr="aID">Show</button><div id="fb_dtype_aID" class="feedback"></div></td></tr><tr class="task dtype-row" data-attr="aName"><td><b>aName</b></td>
+    <td><input id="dtype_aName" class="answer" data-label="Data type for aName" placeholder="e.g., VARCHAR(10), DATE, INT" /></td>
+    <td><input id="dtype_reason_aName" class="answer" data-label="Reason for aName" placeholder="Why this type?" /></td>
+    <td><input id="dtype_constraint_aName" class="answer" data-label="Constraint for aName" placeholder="PK / FK / NOT NULL / CHECK / none" /></td>
+    <td><button type="button" data-action="check-dtype" data-attr="aName">Check</button><button type="button" data-action="fill-dtype" data-attr="aName">Show</button><div id="fb_dtype_aName" class="feedback"></div></td></tr><tr class="task dtype-row" data-attr="aCountry"><td><b>aCountry</b></td>
+    <td><input id="dtype_aCountry" class="answer" data-label="Data type for aCountry" placeholder="e.g., VARCHAR(10), DATE, INT" /></td>
+    <td><input id="dtype_reason_aCountry" class="answer" data-label="Reason for aCountry" placeholder="Why this type?" /></td>
+    <td><input id="dtype_constraint_aCountry" class="answer" data-label="Constraint for aCountry" placeholder="PK / FK / NOT NULL / CHECK / none" /></td>
+    <td><button type="button" data-action="check-dtype" data-attr="aCountry">Check</button><button type="button" data-action="fill-dtype" data-attr="aCountry">Show</button><div id="fb_dtype_aCountry" class="feedback"></div></td></tr><tr class="task dtype-row" data-attr="eCode"><td><b>eCode</b></td>
+    <td><input id="dtype_eCode" class="answer" data-label="Data type for eCode" placeholder="e.g., VARCHAR(10), DATE, INT" /></td>
+    <td><input id="dtype_reason_eCode" class="answer" data-label="Reason for eCode" placeholder="Why this type?" /></td>
+    <td><input id="dtype_constraint_eCode" class="answer" data-label="Constraint for eCode" placeholder="PK / FK / NOT NULL / CHECK / none" /></td>
+    <td><button type="button" data-action="check-dtype" data-attr="eCode">Check</button><button type="button" data-action="fill-dtype" data-attr="eCode">Show</button><div id="fb_dtype_eCode" class="feedback"></div></td></tr><tr class="task dtype-row" data-attr="eName"><td><b>eName</b></td>
+    <td><input id="dtype_eName" class="answer" data-label="Data type for eName" placeholder="e.g., VARCHAR(10), DATE, INT" /></td>
+    <td><input id="dtype_reason_eName" class="answer" data-label="Reason for eName" placeholder="Why this type?" /></td>
+    <td><input id="dtype_constraint_eName" class="answer" data-label="Constraint for eName" placeholder="PK / FK / NOT NULL / CHECK / none" /></td>
+    <td><button type="button" data-action="check-dtype" data-attr="eName">Check</button><button type="button" data-action="fill-dtype" data-attr="eName">Show</button><div id="fb_dtype_eName" class="feedback"></div></td></tr><tr class="task dtype-row" data-attr="eStartDate"><td><b>eStartDate</b></td>
+    <td><input id="dtype_eStartDate" class="answer" data-label="Data type for eStartDate" placeholder="e.g., VARCHAR(10), DATE, INT" /></td>
+    <td><input id="dtype_reason_eStartDate" class="answer" data-label="Reason for eStartDate" placeholder="Why this type?" /></td>
+    <td><input id="dtype_constraint_eStartDate" class="answer" data-label="Constraint for eStartDate" placeholder="PK / FK / NOT NULL / CHECK / none" /></td>
+    <td><button type="button" data-action="check-dtype" data-attr="eStartDate">Check</button><button type="button" data-action="fill-dtype" data-attr="eStartDate">Show</button><div id="fb_dtype_eStartDate" class="feedback"></div></td></tr><tr class="task dtype-row" data-attr="eEndDate"><td><b>eEndDate</b></td>
+    <td><input id="dtype_eEndDate" class="answer" data-label="Data type for eEndDate" placeholder="e.g., VARCHAR(10), DATE, INT" /></td>
+    <td><input id="dtype_reason_eEndDate" class="answer" data-label="Reason for eEndDate" placeholder="Why this type?" /></td>
+    <td><input id="dtype_constraint_eEndDate" class="answer" data-label="Constraint for eEndDate" placeholder="PK / FK / NOT NULL / CHECK / none" /></td>
+    <td><button type="button" data-action="check-dtype" data-attr="eEndDate">Check</button><button type="button" data-action="fill-dtype" data-attr="eEndDate">Show</button><div id="fb_dtype_eEndDate" class="feedback"></div></td></tr><tr class="task dtype-row" data-attr="aoID"><td><b>aoID</b></td>
+    <td><input id="dtype_aoID" class="answer" data-label="Data type for aoID" placeholder="e.g., VARCHAR(10), DATE, INT" /></td>
+    <td><input id="dtype_reason_aoID" class="answer" data-label="Reason for aoID" placeholder="Why this type?" /></td>
+    <td><input id="dtype_constraint_aoID" class="answer" data-label="Constraint for aoID" placeholder="PK / FK / NOT NULL / CHECK / none" /></td>
+    <td><button type="button" data-action="check-dtype" data-attr="aoID">Check</button><button type="button" data-action="fill-dtype" data-attr="aoID">Show</button><div id="fb_dtype_aoID" class="feedback"></div></td></tr><tr class="task dtype-row" data-attr="aoName"><td><b>aoName</b></td>
+    <td><input id="dtype_aoName" class="answer" data-label="Data type for aoName" placeholder="e.g., VARCHAR(10), DATE, INT" /></td>
+    <td><input id="dtype_reason_aoName" class="answer" data-label="Reason for aoName" placeholder="Why this type?" /></td>
+    <td><input id="dtype_constraint_aoName" class="answer" data-label="Constraint for aoName" placeholder="PK / FK / NOT NULL / CHECK / none" /></td>
+    <td><button type="button" data-action="check-dtype" data-attr="aoName">Check</button><button type="button" data-action="fill-dtype" data-attr="aoName">Show</button><div id="fb_dtype_aoName" class="feedback"></div></td></tr><tr class="task dtype-row" data-attr="aoType"><td><b>aoType</b></td>
+    <td><input id="dtype_aoType" class="answer" data-label="Data type for aoType" placeholder="e.g., VARCHAR(10), DATE, INT" /></td>
+    <td><input id="dtype_reason_aoType" class="answer" data-label="Reason for aoType" placeholder="Why this type?" /></td>
+    <td><input id="dtype_constraint_aoType" class="answer" data-label="Constraint for aoType" placeholder="PK / FK / NOT NULL / CHECK / none" /></td>
+    <td><button type="button" data-action="check-dtype" data-attr="aoType">Check</button><button type="button" data-action="fill-dtype" data-attr="aoType">Show</button><div id="fb_dtype_aoType" class="feedback"></div></td></tr><tr class="task dtype-row" data-attr="boothNo"><td><b>boothNo</b></td>
+    <td><input id="dtype_boothNo" class="answer" data-label="Data type for boothNo" placeholder="e.g., VARCHAR(10), DATE, INT" /></td>
+    <td><input id="dtype_reason_boothNo" class="answer" data-label="Reason for boothNo" placeholder="Why this type?" /></td>
+    <td><input id="dtype_constraint_boothNo" class="answer" data-label="Constraint for boothNo" placeholder="PK / FK / NOT NULL / CHECK / none" /></td>
+    <td><button type="button" data-action="check-dtype" data-attr="boothNo">Check</button><button type="button" data-action="fill-dtype" data-attr="boothNo">Show</button><div id="fb_dtype_boothNo" class="feedback"></div></td></tr></table>
+
+  <h3>3.3 Activity C: Create Tables</h3>
+  <p>Write each <b>CREATE TABLE</b> statement. Try parent tables first: LOCATION, ARTIST, EXHIBITION. Then child tables.</p>
+  <article class="task-card task" id="task_create_location"><h4>CREATE TABLE LOCATION</h4><p>Write SQL to create LOCATION.</p><textarea id="create_location" class="answer sqlbox" data-label="CREATE TABLE LOCATION" rows="7" placeholder="Type your SQL here..."></textarea>
+    <div class="button-row">
+      <button type="button" data-action="check" data-task="create_location">Check</button>
+      <button type="button" data-action="hint" data-task="create_location">View Hint</button>
+      <button type="button" data-action="solution" data-task="create_location">View Solution</button>
+      <button type="button" data-action="copy" data-task="create_location">Copy</button>
+    </div>
+    <div id="fb_create_location" class="feedback" aria-live="polite"></div>
+    <pre id="sol_create_location" class="solution hidden"></pre></article><article class="task-card task" id="task_create_artist"><h4>CREATE TABLE ARTIST</h4><p>Write SQL to create ARTIST.</p><textarea id="create_artist" class="answer sqlbox" data-label="CREATE TABLE ARTIST" rows="7" placeholder="Type your SQL here..."></textarea>
+    <div class="button-row">
+      <button type="button" data-action="check" data-task="create_artist">Check</button>
+      <button type="button" data-action="hint" data-task="create_artist">View Hint</button>
+      <button type="button" data-action="solution" data-task="create_artist">View Solution</button>
+      <button type="button" data-action="copy" data-task="create_artist">Copy</button>
+    </div>
+    <div id="fb_create_artist" class="feedback" aria-live="polite"></div>
+    <pre id="sol_create_artist" class="solution hidden"></pre></article><article class="task-card task" id="task_create_exhibition"><h4>CREATE TABLE EXHIBITION</h4><p>Write SQL to create EXHIBITION.</p><textarea id="create_exhibition" class="answer sqlbox" data-label="CREATE TABLE EXHIBITION" rows="7" placeholder="Type your SQL here..."></textarea>
+    <div class="button-row">
+      <button type="button" data-action="check" data-task="create_exhibition">Check</button>
+      <button type="button" data-action="hint" data-task="create_exhibition">View Hint</button>
+      <button type="button" data-action="solution" data-task="create_exhibition">View Solution</button>
+      <button type="button" data-action="copy" data-task="create_exhibition">Copy</button>
+    </div>
+    <div id="fb_create_exhibition" class="feedback" aria-live="polite"></div>
+    <pre id="sol_create_exhibition" class="solution hidden"></pre></article><article class="task-card task" id="task_create_eld"><h4>CREATE TABLE EXHIBITIONLOCDATE</h4><p>Write SQL to create EXHIBITIONLOCDATE.</p><textarea id="create_eld" class="answer sqlbox" data-label="CREATE TABLE EXHIBITIONLOCDATE" rows="7" placeholder="Type your SQL here..."></textarea>
+    <div class="button-row">
+      <button type="button" data-action="check" data-task="create_eld">Check</button>
+      <button type="button" data-action="hint" data-task="create_eld">View Hint</button>
+      <button type="button" data-action="solution" data-task="create_eld">View Solution</button>
+      <button type="button" data-action="copy" data-task="create_eld">Copy</button>
+    </div>
+    <div id="fb_create_eld" class="feedback" aria-live="polite"></div>
+    <pre id="sol_create_eld" class="solution hidden"></pre></article><article class="task-card task" id="task_create_artobject"><h4>CREATE TABLE ARTOBJECT</h4><p>Write SQL to create ARTOBJECT.</p><textarea id="create_artobject" class="answer sqlbox" data-label="CREATE TABLE ARTOBJECT" rows="7" placeholder="Type your SQL here..."></textarea>
+    <div class="button-row">
+      <button type="button" data-action="check" data-task="create_artobject">Check</button>
+      <button type="button" data-action="hint" data-task="create_artobject">View Hint</button>
+      <button type="button" data-action="solution" data-task="create_artobject">View Solution</button>
+      <button type="button" data-action="copy" data-task="create_artobject">Copy</button>
+    </div>
+    <div id="fb_create_artobject" class="feedback" aria-live="polite"></div>
+    <pre id="sol_create_artobject" class="solution hidden"></pre></article><article class="task-card task" id="task_create_artexhibited"><h4>CREATE TABLE ARTEXHIBITED</h4><p>Write SQL to create ARTEXHIBITED.</p><textarea id="create_artexhibited" class="answer sqlbox" data-label="CREATE TABLE ARTEXHIBITED" rows="7" placeholder="Type your SQL here..."></textarea>
+    <div class="button-row">
+      <button type="button" data-action="check" data-task="create_artexhibited">Check</button>
+      <button type="button" data-action="hint" data-task="create_artexhibited">View Hint</button>
+      <button type="button" data-action="solution" data-task="create_artexhibited">View Solution</button>
+      <button type="button" data-action="copy" data-task="create_artexhibited">Copy</button>
+    </div>
+    <div id="fb_create_artexhibited" class="feedback" aria-live="polite"></div>
+    <pre id="sol_create_artexhibited" class="solution hidden"></pre></article>
+  <div class="button-row"><button type="button" data-action="insert-art-script">Insert full sample art script into all CREATE TABLE boxes</button><button type="button" data-action="check-art-all" class="good">Check all Art CREATE statements</button></div>
+</section>
+
+<section id="constraints">
+  <h2>4. Primary Keys, Foreign Keys, ALTER TABLE, and Extra Constraints</h2>
+  <h3>4.1 Activity D: Add Primary Key Constraints</h3>
+  <p>Write ALTER TABLE statements to add primary keys. Remember: EXHIBITIONLOCDATE and ARTEXHIBITED use composite primary keys.</p>
+  <table><tr><th>Table</th><th>Your primary key constraint SQL</th></tr><tr class="task" id="task_pk_location"><td><b>LOCATION</b></td><td><textarea id="pk_location" class="answer sqlbox" data-label="Primary key constraint for LOCATION" rows="3" placeholder="ALTER TABLE ... ADD CONSTRAINT ... PRIMARY KEY (...);"></textarea>
+    <div class="button-row">
+      <button type="button" data-action="check" data-task="pk_location">Check</button>
+      <button type="button" data-action="hint" data-task="pk_location">View Hint</button>
+      <button type="button" data-action="solution" data-task="pk_location">View Solution</button>
+      <button type="button" data-action="copy" data-task="pk_location">Copy</button>
+    </div>
+    <div id="fb_pk_location" class="feedback" aria-live="polite"></div>
+    <pre id="sol_pk_location" class="solution hidden"></pre></td></tr><tr class="task" id="task_pk_artist"><td><b>ARTIST</b></td><td><textarea id="pk_artist" class="answer sqlbox" data-label="Primary key constraint for ARTIST" rows="3" placeholder="ALTER TABLE ... ADD CONSTRAINT ... PRIMARY KEY (...);"></textarea>
+    <div class="button-row">
+      <button type="button" data-action="check" data-task="pk_artist">Check</button>
+      <button type="button" data-action="hint" data-task="pk_artist">View Hint</button>
+      <button type="button" data-action="solution" data-task="pk_artist">View Solution</button>
+      <button type="button" data-action="copy" data-task="pk_artist">Copy</button>
+    </div>
+    <div id="fb_pk_artist" class="feedback" aria-live="polite"></div>
+    <pre id="sol_pk_artist" class="solution hidden"></pre></td></tr><tr class="task" id="task_pk_exhibition"><td><b>EXHIBITION</b></td><td><textarea id="pk_exhibition" class="answer sqlbox" data-label="Primary key constraint for EXHIBITION" rows="3" placeholder="ALTER TABLE ... ADD CONSTRAINT ... PRIMARY KEY (...);"></textarea>
+    <div class="button-row">
+      <button type="button" data-action="check" data-task="pk_exhibition">Check</button>
+      <button type="button" data-action="hint" data-task="pk_exhibition">View Hint</button>
+      <button type="button" data-action="solution" data-task="pk_exhibition">View Solution</button>
+      <button type="button" data-action="copy" data-task="pk_exhibition">Copy</button>
+    </div>
+    <div id="fb_pk_exhibition" class="feedback" aria-live="polite"></div>
+    <pre id="sol_pk_exhibition" class="solution hidden"></pre></td></tr><tr class="task" id="task_pk_eld"><td><b>EXHIBITIONLOCDATE</b></td><td><textarea id="pk_eld" class="answer sqlbox" data-label="Primary key constraint for EXHIBITIONLOCDATE" rows="3" placeholder="ALTER TABLE ... ADD CONSTRAINT ... PRIMARY KEY (...);"></textarea>
+    <div class="button-row">
+      <button type="button" data-action="check" data-task="pk_eld">Check</button>
+      <button type="button" data-action="hint" data-task="pk_eld">View Hint</button>
+      <button type="button" data-action="solution" data-task="pk_eld">View Solution</button>
+      <button type="button" data-action="copy" data-task="pk_eld">Copy</button>
+    </div>
+    <div id="fb_pk_eld" class="feedback" aria-live="polite"></div>
+    <pre id="sol_pk_eld" class="solution hidden"></pre></td></tr><tr class="task" id="task_pk_artobject"><td><b>ARTOBJECT</b></td><td><textarea id="pk_artobject" class="answer sqlbox" data-label="Primary key constraint for ARTOBJECT" rows="3" placeholder="ALTER TABLE ... ADD CONSTRAINT ... PRIMARY KEY (...);"></textarea>
+    <div class="button-row">
+      <button type="button" data-action="check" data-task="pk_artobject">Check</button>
+      <button type="button" data-action="hint" data-task="pk_artobject">View Hint</button>
+      <button type="button" data-action="solution" data-task="pk_artobject">View Solution</button>
+      <button type="button" data-action="copy" data-task="pk_artobject">Copy</button>
+    </div>
+    <div id="fb_pk_artobject" class="feedback" aria-live="polite"></div>
+    <pre id="sol_pk_artobject" class="solution hidden"></pre></td></tr><tr class="task" id="task_pk_artexhibited"><td><b>ARTEXHIBITED</b></td><td><textarea id="pk_artexhibited" class="answer sqlbox" data-label="Primary key constraint for ARTEXHIBITED" rows="3" placeholder="ALTER TABLE ... ADD CONSTRAINT ... PRIMARY KEY (...);"></textarea>
+    <div class="button-row">
+      <button type="button" data-action="check" data-task="pk_artexhibited">Check</button>
+      <button type="button" data-action="hint" data-task="pk_artexhibited">View Hint</button>
+      <button type="button" data-action="solution" data-task="pk_artexhibited">View Solution</button>
+      <button type="button" data-action="copy" data-task="pk_artexhibited">Copy</button>
+    </div>
+    <div id="fb_pk_artexhibited" class="feedback" aria-live="polite"></div>
+    <pre id="sol_pk_artexhibited" class="solution hidden"></pre></td></tr></table>
+
+  <h3>4.2 Activity E: Add Foreign Key Constraints</h3>
+  <p>Write ALTER TABLE statements to add foreign keys. Parent tables must already have primary keys.</p>
+  <table><tr><th>Child foreign key</th><th>Referenced parent table</th><th>Your foreign key SQL</th></tr><tr class="task" id="task_fk_eld_exhibition"><td>EXHIBITIONLOCDATE.eCode</td><td>EXHIBITION(eCode)</td><td><textarea id="fk_eld_exhibition" class="answer sqlbox" data-label="Foreign key constraint EXHIBITIONLOCDATE.eCode to EXHIBITION(eCode)" rows="4" placeholder="ALTER TABLE ... ADD CONSTRAINT ... FOREIGN KEY (...) REFERENCES ...;"></textarea>
+    <div class="button-row">
+      <button type="button" data-action="check" data-task="fk_eld_exhibition">Check</button>
+      <button type="button" data-action="hint" data-task="fk_eld_exhibition">View Hint</button>
+      <button type="button" data-action="solution" data-task="fk_eld_exhibition">View Solution</button>
+      <button type="button" data-action="copy" data-task="fk_eld_exhibition">Copy</button>
+    </div>
+    <div id="fb_fk_eld_exhibition" class="feedback" aria-live="polite"></div>
+    <pre id="sol_fk_eld_exhibition" class="solution hidden"></pre></td></tr><tr class="task" id="task_fk_eld_location"><td>EXHIBITIONLOCDATE.lCode</td><td>LOCATION(lCode)</td><td><textarea id="fk_eld_location" class="answer sqlbox" data-label="Foreign key constraint EXHIBITIONLOCDATE.lCode to LOCATION(lCode)" rows="4" placeholder="ALTER TABLE ... ADD CONSTRAINT ... FOREIGN KEY (...) REFERENCES ...;"></textarea>
+    <div class="button-row">
+      <button type="button" data-action="check" data-task="fk_eld_location">Check</button>
+      <button type="button" data-action="hint" data-task="fk_eld_location">View Hint</button>
+      <button type="button" data-action="solution" data-task="fk_eld_location">View Solution</button>
+      <button type="button" data-action="copy" data-task="fk_eld_location">Copy</button>
+    </div>
+    <div id="fb_fk_eld_location" class="feedback" aria-live="polite"></div>
+    <pre id="sol_fk_eld_location" class="solution hidden"></pre></td></tr><tr class="task" id="task_fk_artobject_artist"><td>ARTOBJECT.aID</td><td>ARTIST(aID)</td><td><textarea id="fk_artobject_artist" class="answer sqlbox" data-label="Foreign key constraint ARTOBJECT.aID to ARTIST(aID)" rows="4" placeholder="ALTER TABLE ... ADD CONSTRAINT ... FOREIGN KEY (...) REFERENCES ...;"></textarea>
+    <div class="button-row">
+      <button type="button" data-action="check" data-task="fk_artobject_artist">Check</button>
+      <button type="button" data-action="hint" data-task="fk_artobject_artist">View Hint</button>
+      <button type="button" data-action="solution" data-task="fk_artobject_artist">View Solution</button>
+      <button type="button" data-action="copy" data-task="fk_artobject_artist">Copy</button>
+    </div>
+    <div id="fb_fk_artobject_artist" class="feedback" aria-live="polite"></div>
+    <pre id="sol_fk_artobject_artist" class="solution hidden"></pre></td></tr><tr class="task" id="task_fk_artexhibited_eld"><td>ARTEXHIBITED.eCode+lCode</td><td>EXHIBITIONLOCDATE(eCode,lCode)</td><td><textarea id="fk_artexhibited_eld" class="answer sqlbox" data-label="Foreign key constraint ARTEXHIBITED.eCode+lCode to EXHIBITIONLOCDATE(eCode,lCode)" rows="4" placeholder="ALTER TABLE ... ADD CONSTRAINT ... FOREIGN KEY (...) REFERENCES ...;"></textarea>
+    <div class="button-row">
+      <button type="button" data-action="check" data-task="fk_artexhibited_eld">Check</button>
+      <button type="button" data-action="hint" data-task="fk_artexhibited_eld">View Hint</button>
+      <button type="button" data-action="solution" data-task="fk_artexhibited_eld">View Solution</button>
+      <button type="button" data-action="copy" data-task="fk_artexhibited_eld">Copy</button>
+    </div>
+    <div id="fb_fk_artexhibited_eld" class="feedback" aria-live="polite"></div>
+    <pre id="sol_fk_artexhibited_eld" class="solution hidden"></pre></td></tr><tr class="task" id="task_fk_artexhibited_object"><td>ARTEXHIBITED.aoID</td><td>ARTOBJECT(aoID)</td><td><textarea id="fk_artexhibited_object" class="answer sqlbox" data-label="Foreign key constraint ARTEXHIBITED.aoID to ARTOBJECT(aoID)" rows="4" placeholder="ALTER TABLE ... ADD CONSTRAINT ... FOREIGN KEY (...) REFERENCES ...;"></textarea>
+    <div class="button-row">
+      <button type="button" data-action="check" data-task="fk_artexhibited_object">Check</button>
+      <button type="button" data-action="hint" data-task="fk_artexhibited_object">View Hint</button>
+      <button type="button" data-action="solution" data-task="fk_artexhibited_object">View Solution</button>
+      <button type="button" data-action="copy" data-task="fk_artexhibited_object">Copy</button>
+    </div>
+    <div id="fb_fk_artexhibited_object" class="feedback" aria-live="polite"></div>
+    <pre id="sol_fk_artexhibited_object" class="solution hidden"></pre></td></tr></table>
+
+  <h3>4.3 Activity F: ALTER TABLE Practice</h3>
+  <div class="grid"><article class="mini-card task" id="task_alter_add"><h4>ADD column</h4><p>Add a new column named curatorEmail to EXHIBITION.</p><textarea id="alter_add" class="answer sqlbox" data-label="Add a new column named curatorEmail to EXHIBITION." rows="3" placeholder="Type your SQL here..."></textarea>
+    <div class="button-row">
+      <button type="button" data-action="check" data-task="alter_add">Check</button>
+      <button type="button" data-action="hint" data-task="alter_add">View Hint</button>
+      <button type="button" data-action="solution" data-task="alter_add">View Solution</button>
+      <button type="button" data-action="copy" data-task="alter_add">Copy</button>
+    </div>
+    <div id="fb_alter_add" class="feedback" aria-live="polite"></div>
+    <pre id="sol_alter_add" class="solution hidden"></pre></article><article class="mini-card task" id="task_alter_modify"><h4>MODIFY column</h4><p>Modify aName in ARTIST to allow a longer artist name.</p><textarea id="alter_modify" class="answer sqlbox" data-label="Modify aName in ARTIST to allow a longer artist name." rows="3" placeholder="Type your SQL here..."></textarea>
+    <div class="button-row">
+      <button type="button" data-action="check" data-task="alter_modify">Check</button>
+      <button type="button" data-action="hint" data-task="alter_modify">View Hint</button>
+      <button type="button" data-action="solution" data-task="alter_modify">View Solution</button>
+      <button type="button" data-action="copy" data-task="alter_modify">Copy</button>
+    </div>
+    <div id="fb_alter_modify" class="feedback" aria-live="polite"></div>
+    <pre id="sol_alter_modify" class="solution hidden"></pre></article><article class="mini-card task" id="task_alter_drop"><h4>DROP column</h4><p>Drop the temporary column curatorEmail from EXHIBITION.</p><textarea id="alter_drop" class="answer sqlbox" data-label="Drop the temporary column curatorEmail from EXHIBITION." rows="3" placeholder="Type your SQL here..."></textarea>
+    <div class="button-row">
+      <button type="button" data-action="check" data-task="alter_drop">Check</button>
+      <button type="button" data-action="hint" data-task="alter_drop">View Hint</button>
+      <button type="button" data-action="solution" data-task="alter_drop">View Solution</button>
+      <button type="button" data-action="copy" data-task="alter_drop">Copy</button>
+    </div>
+    <div id="fb_alter_drop" class="feedback" aria-live="polite"></div>
+    <pre id="sol_alter_drop" class="solution hidden"></pre></article></div>
+
+  <h3>4.4 Activity G: Extra Constraints Practice</h3>
+  <table><tr><th>Constraint type</th><th>Requirement</th><th>Your SQL</th></tr><tr class="task" id="task_extra_unique"><td>UNIQUE</td><td>Make exhibition name unique.</td><td><textarea id="extra_unique" class="answer sqlbox" data-label="Extra constraint: Make exhibition name unique." rows="3" placeholder="Type your SQL here..."></textarea>
+    <div class="button-row">
+      <button type="button" data-action="check" data-task="extra_unique">Check</button>
+      <button type="button" data-action="hint" data-task="extra_unique">View Hint</button>
+      <button type="button" data-action="solution" data-task="extra_unique">View Solution</button>
+      <button type="button" data-action="copy" data-task="extra_unique">Copy</button>
+    </div>
+    <div id="fb_extra_unique" class="feedback" aria-live="polite"></div>
+    <pre id="sol_extra_unique" class="solution hidden"></pre></td></tr><tr class="task" id="task_extra_notnull"><td>NOT NULL</td><td>Make artist name compulsory.</td><td><textarea id="extra_notnull" class="answer sqlbox" data-label="Extra constraint: Make artist name compulsory." rows="3" placeholder="Type your SQL here..."></textarea>
+    <div class="button-row">
+      <button type="button" data-action="check" data-task="extra_notnull">Check</button>
+      <button type="button" data-action="hint" data-task="extra_notnull">View Hint</button>
+      <button type="button" data-action="solution" data-task="extra_notnull">View Solution</button>
+      <button type="button" data-action="copy" data-task="extra_notnull">Copy</button>
+    </div>
+    <div id="fb_extra_notnull" class="feedback" aria-live="polite"></div>
+    <pre id="sol_extra_notnull" class="solution hidden"></pre></td></tr><tr class="task" id="task_extra_booth"><td>CHECK</td><td>Make booth number greater than 0.</td><td><textarea id="extra_booth" class="answer sqlbox" data-label="Extra constraint: Make booth number greater than 0." rows="3" placeholder="Type your SQL here..."></textarea>
+    <div class="button-row">
+      <button type="button" data-action="check" data-task="extra_booth">Check</button>
+      <button type="button" data-action="hint" data-task="extra_booth">View Hint</button>
+      <button type="button" data-action="solution" data-task="extra_booth">View Solution</button>
+      <button type="button" data-action="copy" data-task="extra_booth">Copy</button>
+    </div>
+    <div id="fb_extra_booth" class="feedback" aria-live="polite"></div>
+    <pre id="sol_extra_booth" class="solution hidden"></pre></td></tr><tr class="task" id="task_extra_dates"><td>CHECK</td><td>Make end date same as or after start date.</td><td><textarea id="extra_dates" class="answer sqlbox" data-label="Extra constraint: Make end date same as or after start date." rows="3" placeholder="Type your SQL here..."></textarea>
+    <div class="button-row">
+      <button type="button" data-action="check" data-task="extra_dates">Check</button>
+      <button type="button" data-action="hint" data-task="extra_dates">View Hint</button>
+      <button type="button" data-action="solution" data-task="extra_dates">View Solution</button>
+      <button type="button" data-action="copy" data-task="extra_dates">Copy</button>
+    </div>
+    <div id="fb_extra_dates" class="feedback" aria-live="polite"></div>
+    <pre id="sol_extra_dates" class="solution hidden"></pre></td></tr></table>
+</section>
+
+<section id="drop">
+  <h2>5. Activity H: DROP TABLE Practice</h2>
+  <p>Child tables must be dropped before parent tables. Reorder the list using the buttons, then check your drop order.</p>
+  <div class="two-col">
+    <div class="card">
+      <h3>Reorder these tables</h3>
+      <ol id="dropList" class="drop-list">
+        <li data-table="LOCATION"><span>LOCATION</span><span class="move"><button type="button" data-action="up">↑</button><button type="button" data-action="down">↓</button></span></li>
+        <li data-table="ARTIST"><span>ARTIST</span><span class="move"><button type="button" data-action="up">↑</button><button type="button" data-action="down">↓</button></span></li>
+        <li data-table="EXHIBITION"><span>EXHIBITION</span><span class="move"><button type="button" data-action="up">↑</button><button type="button" data-action="down">↓</button></span></li>
+        <li data-table="EXHIBITIONLOCDATE"><span>EXHIBITIONLOCDATE</span><span class="move"><button type="button" data-action="up">↑</button><button type="button" data-action="down">↓</button></span></li>
+        <li data-table="ARTOBJECT"><span>ARTOBJECT</span><span class="move"><button type="button" data-action="up">↑</button><button type="button" data-action="down">↓</button></span></li>
+        <li data-table="ARTEXHIBITED"><span>ARTEXHIBITED</span><span class="move"><button type="button" data-action="up">↑</button><button type="button" data-action="down">↓</button></span></li>
+      </ol>
+      <button type="button" data-action="check-drop">Check Drop Order</button>
+      <button type="button" data-action="solution-drop">View Safe Order</button>
+      <div id="fb_drop" class="feedback"></div>
+    </div>
+    <div class="card">
+      <h3>Write DROP TABLE statements</h3>
+      <textarea id="drop_sql" class="answer sqlbox" data-label="DROP TABLE statements" rows="12" placeholder="DROP TABLE ARTEXHIBITED; ..."></textarea>
+      <div class="button-row"><button type="button" data-action="check" data-task="drop_sql">Check SQL</button><button type="button" data-action="solution" data-task="drop_sql">View Solution</button></div>
+      <div id="fb_drop_sql" class="feedback"></div><pre id="sol_drop_sql" class="solution hidden"></pre>
+    </div>
+  </div>
+</section>
+
+<section id="dance">
+  <h2>6. Main Lab Exercise 2: Dancing Competition Assignment</h2>
+  <p class="lead">Given the 3NF schema below, write DDL statements to create the database and include constraints.</p>
+  <pre class="code-sample">DANCER(dancerID, dancerName, dancerAge)
+SONG(songID, songName, songLength)
+PERFORM(perfID, dancerID, songID, totalPoint)
+JUDGE(judgeID, judgeName)
+JUDGING(judgeID, perfID, point)</pre>
+  <h3>6.1 Assignment Planning Table</h3>
+  <table><tr><th>Table</th><th>Attributes</th><th>Primary key</th><th>Foreign key(s)</th><th>Extra constraints</th><th>Action</th></tr><tr class="task dance-plan-row" data-table="DANCER"><td><b>DANCER</b></td>
+    <td><input id="dplan_DANCER_attrs" class="answer" data-label="Dancing DANCER attributes" /></td>
+    <td><input id="dplan_DANCER_pk" class="answer" data-label="Dancing DANCER primary key" /></td>
+    <td><input id="dplan_DANCER_fk" class="answer" data-label="Dancing DANCER foreign keys" /></td>
+    <td><input id="dplan_DANCER_extra" class="answer" data-label="Dancing DANCER extra constraints" /></td>
+    <td><button type="button" data-action="check-dplan" data-table="DANCER">Check</button><button type="button" data-action="fill-dplan" data-table="DANCER">Show</button><div id="fb_dplan_DANCER" class="feedback"></div></td></tr><tr class="task dance-plan-row" data-table="SONG"><td><b>SONG</b></td>
+    <td><input id="dplan_SONG_attrs" class="answer" data-label="Dancing SONG attributes" /></td>
+    <td><input id="dplan_SONG_pk" class="answer" data-label="Dancing SONG primary key" /></td>
+    <td><input id="dplan_SONG_fk" class="answer" data-label="Dancing SONG foreign keys" /></td>
+    <td><input id="dplan_SONG_extra" class="answer" data-label="Dancing SONG extra constraints" /></td>
+    <td><button type="button" data-action="check-dplan" data-table="SONG">Check</button><button type="button" data-action="fill-dplan" data-table="SONG">Show</button><div id="fb_dplan_SONG" class="feedback"></div></td></tr><tr class="task dance-plan-row" data-table="PERFORM"><td><b>PERFORM</b></td>
+    <td><input id="dplan_PERFORM_attrs" class="answer" data-label="Dancing PERFORM attributes" /></td>
+    <td><input id="dplan_PERFORM_pk" class="answer" data-label="Dancing PERFORM primary key" /></td>
+    <td><input id="dplan_PERFORM_fk" class="answer" data-label="Dancing PERFORM foreign keys" /></td>
+    <td><input id="dplan_PERFORM_extra" class="answer" data-label="Dancing PERFORM extra constraints" /></td>
+    <td><button type="button" data-action="check-dplan" data-table="PERFORM">Check</button><button type="button" data-action="fill-dplan" data-table="PERFORM">Show</button><div id="fb_dplan_PERFORM" class="feedback"></div></td></tr><tr class="task dance-plan-row" data-table="JUDGE"><td><b>JUDGE</b></td>
+    <td><input id="dplan_JUDGE_attrs" class="answer" data-label="Dancing JUDGE attributes" /></td>
+    <td><input id="dplan_JUDGE_pk" class="answer" data-label="Dancing JUDGE primary key" /></td>
+    <td><input id="dplan_JUDGE_fk" class="answer" data-label="Dancing JUDGE foreign keys" /></td>
+    <td><input id="dplan_JUDGE_extra" class="answer" data-label="Dancing JUDGE extra constraints" /></td>
+    <td><button type="button" data-action="check-dplan" data-table="JUDGE">Check</button><button type="button" data-action="fill-dplan" data-table="JUDGE">Show</button><div id="fb_dplan_JUDGE" class="feedback"></div></td></tr><tr class="task dance-plan-row" data-table="JUDGING"><td><b>JUDGING</b></td>
+    <td><input id="dplan_JUDGING_attrs" class="answer" data-label="Dancing JUDGING attributes" /></td>
+    <td><input id="dplan_JUDGING_pk" class="answer" data-label="Dancing JUDGING primary key" /></td>
+    <td><input id="dplan_JUDGING_fk" class="answer" data-label="Dancing JUDGING foreign keys" /></td>
+    <td><input id="dplan_JUDGING_extra" class="answer" data-label="Dancing JUDGING extra constraints" /></td>
+    <td><button type="button" data-action="check-dplan" data-table="JUDGING">Check</button><button type="button" data-action="fill-dplan" data-table="JUDGING">Show</button><div id="fb_dplan_JUDGING" class="feedback"></div></td></tr></table>
+  <h3>6.2 Assignment SQL Script Space</h3>
+  <p>Write complete DDL for all five tables. Create DANCER, SONG, and JUDGE before PERFORM and JUDGING.</p>
+  <article class="task-card task" id="task_dance_dancer"><h4>CREATE TABLE DANCER</h4><p>Write the complete DDL for DANCER.</p><textarea id="dance_dancer" class="answer sqlbox" data-label="CREATE TABLE DANCER" rows="8" placeholder="Type your SQL here..."></textarea>
+    <div class="button-row">
+      <button type="button" data-action="check" data-task="dance_dancer">Check</button>
+      <button type="button" data-action="hint" data-task="dance_dancer">View Hint</button>
+      <button type="button" data-action="solution" data-task="dance_dancer">View Solution</button>
+      <button type="button" data-action="copy" data-task="dance_dancer">Copy</button>
+    </div>
+    <div id="fb_dance_dancer" class="feedback" aria-live="polite"></div>
+    <pre id="sol_dance_dancer" class="solution hidden"></pre></article><article class="task-card task" id="task_dance_song"><h4>CREATE TABLE SONG</h4><p>Write the complete DDL for SONG.</p><textarea id="dance_song" class="answer sqlbox" data-label="CREATE TABLE SONG" rows="8" placeholder="Type your SQL here..."></textarea>
+    <div class="button-row">
+      <button type="button" data-action="check" data-task="dance_song">Check</button>
+      <button type="button" data-action="hint" data-task="dance_song">View Hint</button>
+      <button type="button" data-action="solution" data-task="dance_song">View Solution</button>
+      <button type="button" data-action="copy" data-task="dance_song">Copy</button>
+    </div>
+    <div id="fb_dance_song" class="feedback" aria-live="polite"></div>
+    <pre id="sol_dance_song" class="solution hidden"></pre></article><article class="task-card task" id="task_dance_judge"><h4>CREATE TABLE JUDGE</h4><p>Write the complete DDL for JUDGE.</p><textarea id="dance_judge" class="answer sqlbox" data-label="CREATE TABLE JUDGE" rows="8" placeholder="Type your SQL here..."></textarea>
+    <div class="button-row">
+      <button type="button" data-action="check" data-task="dance_judge">Check</button>
+      <button type="button" data-action="hint" data-task="dance_judge">View Hint</button>
+      <button type="button" data-action="solution" data-task="dance_judge">View Solution</button>
+      <button type="button" data-action="copy" data-task="dance_judge">Copy</button>
+    </div>
+    <div id="fb_dance_judge" class="feedback" aria-live="polite"></div>
+    <pre id="sol_dance_judge" class="solution hidden"></pre></article><article class="task-card task" id="task_dance_perform"><h4>CREATE TABLE PERFORM</h4><p>Write the complete DDL for PERFORM.</p><textarea id="dance_perform" class="answer sqlbox" data-label="CREATE TABLE PERFORM" rows="8" placeholder="Type your SQL here..."></textarea>
+    <div class="button-row">
+      <button type="button" data-action="check" data-task="dance_perform">Check</button>
+      <button type="button" data-action="hint" data-task="dance_perform">View Hint</button>
+      <button type="button" data-action="solution" data-task="dance_perform">View Solution</button>
+      <button type="button" data-action="copy" data-task="dance_perform">Copy</button>
+    </div>
+    <div id="fb_dance_perform" class="feedback" aria-live="polite"></div>
+    <pre id="sol_dance_perform" class="solution hidden"></pre></article><article class="task-card task" id="task_dance_judging"><h4>CREATE TABLE JUDGING</h4><p>Write the complete DDL for JUDGING.</p><textarea id="dance_judging" class="answer sqlbox" data-label="CREATE TABLE JUDGING" rows="8" placeholder="Type your SQL here..."></textarea>
+    <div class="button-row">
+      <button type="button" data-action="check" data-task="dance_judging">Check</button>
+      <button type="button" data-action="hint" data-task="dance_judging">View Hint</button>
+      <button type="button" data-action="solution" data-task="dance_judging">View Solution</button>
+      <button type="button" data-action="copy" data-task="dance_judging">Copy</button>
+    </div>
+    <div id="fb_dance_judging" class="feedback" aria-live="polite"></div>
+    <pre id="sol_dance_judging" class="solution hidden"></pre></article>
+  <div class="button-row"><button type="button" data-action="insert-dance-script">Insert full sample dancing script</button><button type="button" data-action="check-dance-all" class="good">Check all Dancing CREATE statements</button></div>
+</section>
+
+<section id="submit">
+  <h2>7. Lab Assignment Submission</h2>
+  <div class="successbox"><b>Submit:</b> one completed SQL script and this completed lab sheet during the lab session. Your work should show final SQL statements and planning/working notes.</div>
+  <table><tr><th>No.</th><th>Requirement</th><th>Done?</th></tr>
+  <tr><td>1</td><td>Student name, ID, lab group, and date are filled in.</td><td>☐</td></tr>
+  <tr><td>2</td><td>Warm-up activity completed.</td><td>☐</td></tr>
+  <tr><td>3</td><td>Art exhibition table planning completed.</td><td>☐</td></tr>
+  <tr><td>4</td><td>CREATE TABLE statements written for all six art exhibition tables.</td><td>☐</td></tr>
+  <tr><td>5</td><td>Primary key constraints added correctly.</td><td>☐</td></tr>
+  <tr><td>6</td><td>Foreign key constraints added correctly, including composite keys.</td><td>☐</td></tr>
+  <tr><td>7</td><td>ALTER TABLE ADD, MODIFY, and DROP practice completed.</td><td>☐</td></tr>
+  <tr><td>8</td><td>UNIQUE, NOT NULL, and CHECK constraint practice completed.</td><td>☐</td></tr>
+  <tr><td>9</td><td>DROP TABLE statements written in safe dependency order.</td><td>☐</td></tr>
+  <tr><td>10</td><td>Dancing competition assignment SQL completed and submitted.</td><td>☐</td></tr></table>
+
+  <h3>Marking Rubric</h3>
+  <table><tr><th>Criteria</th><th>Marks</th><th>Description</th></tr>
+  <tr><td>DDL syntax and table creation</td><td>25</td><td>Correct CREATE TABLE syntax, data types, and table names.</td></tr>
+  <tr><td>Primary and foreign key constraints</td><td>25</td><td>Correct primary keys, composite keys, foreign keys, and reference targets.</td></tr>
+  <tr><td>ALTER and DROP statements</td><td>15</td><td>Correct ADD, MODIFY, DROP column, and safe DROP TABLE order.</td></tr>
+  <tr><td>Additional constraints</td><td>15</td><td>Correct use of UNIQUE, NOT NULL, and CHECK constraints.</td></tr>
+  <tr><td>Dancing competition assignment</td><td>15</td><td>Complete DDL script with suitable constraints.</td></tr>
+  <tr><td>Presentation and submission</td><td>5</td><td>Neat script, complete details, and clear working notes.</td></tr></table>
+
+  <h3>Export / Print Your Work</h3>
+  <textarea id="exportBox" class="summary-area" placeholder="Click Generate Submission Text to collect your answers here."></textarea>
+  <div class="button-row"><button type="button" data-action="generate-export" class="good">Generate Submission Text</button><button type="button" data-action="download-export">Download TXT Submission</button><button type="button" data-action="copy-export">Copy Submission Text</button><button type="button" data-action="copy-sql">Copy All SQL Only</button><button type="button" data-action="print" class="secondary">Print / Save as PDF</button><button type="button" data-action="clear" class="warn">Clear Saved Answers</button></div>
+</section>
+</main>
+<div class="toolbar"><div class="toolbar-inner"><div><b>Lab #7 SQL DDL</b> — Auto-save is on.</div><div><button type="button" data-action="check-all" class="good">Check All Completed Answers</button><button type="button" data-action="generate-export">Generate Submission</button><button type="button" data-action="print" class="secondary">Print/PDF</button></div></div></div>
+<script>
+const DATA = {"warmups": {"w1": {"solution": "CREATE TABLE ARTIST (...);", "tokens": ["create table", "artist"]}, "w2": {"solution": "DROP TABLE EXHIBITION;", "tokens": ["drop table", "exhibition"]}, "w3": {"solution": "ALTER TABLE ARTIST ADD email VARCHAR(100);", "tokens": ["alter table", "artist", "add", "email", "varchar"]}, "w4": {"solution": "ALTER TABLE ARTIST MODIFY aName VARCHAR(80);", "tokens": ["alter table", "artist", "modify", "aname", "varchar", "80"]}, "w5": {"solution": "ALTER TABLE ARTIST ADD CONSTRAINT pk_artist PRIMARY KEY (aID);", "tokens": ["alter table", "artist", "primary key", "aid"]}, "w6": {"solution": "ALTER TABLE ARTOBJECT ADD CONSTRAINT fk_artobject_artist FOREIGN KEY (aID) REFERENCES ARTIST(aID);", "tokens": ["alter table", "artobject", "foreign key", "aid", "references", "artist"]}, "w7": {"solution": "ALTER TABLE ARTEXHIBITED ADD CONSTRAINT chk_booth CHECK (boothNo > 0);", "tokens": ["alter table", "artexhibited", "check", "boothno", ">", "0"]}, "w8": {"solution": "ALTER TABLE EXHIBITION ADD CONSTRAINT uq_exhibition_name UNIQUE (eName);", "tokens": ["alter table", "exhibition", "unique", "ename"]}}, "artCreate": {"create_location": {"solution": "CREATE TABLE LOCATION (\n    lCode      VARCHAR(10),\n    lName      VARCHAR(80) NOT NULL,\n    lAddress   VARCHAR(150),\n    CONSTRAINT pk_location PRIMARY KEY (lCode)\n);", "tokens": ["create table", "location", "lcode", "lname", "laddress", "primary key"], "hint": "Parent table. Include lCode as the primary key before child tables refer to it."}, "create_artist": {"solution": "CREATE TABLE ARTIST (\n    aID        VARCHAR(10),\n    aName      VARCHAR(80) NOT NULL,\n    aCountry   VARCHAR(50),\n    CONSTRAINT pk_artist PRIMARY KEY (aID)\n);", "tokens": ["create table", "artist", "aid", "aname", "acountry", "primary key"], "hint": "Parent table. aID is the primary key. aName should normally be NOT NULL."}, "create_exhibition": {"solution": "CREATE TABLE EXHIBITION (\n    eCode      VARCHAR(10),\n    eName      VARCHAR(100) NOT NULL,\n    CONSTRAINT pk_exhibition PRIMARY KEY (eCode),\n    CONSTRAINT uq_exhibition_name UNIQUE (eName)\n);", "tokens": ["create table", "exhibition", "ecode", "ename", "primary key", "unique"], "hint": "Parent table. eCode is the primary key. eName can be UNIQUE to prevent duplicate exhibition names."}, "create_eld": {"solution": "CREATE TABLE EXHIBITIONLOCDATE (\n    eCode       VARCHAR(10),\n    lCode       VARCHAR(10),\n    eStartDate  DATE NOT NULL,\n    eEndDate    DATE NOT NULL,\n    CONSTRAINT pk_exhibitionlocdate PRIMARY KEY (eCode, lCode),\n    CONSTRAINT fk_eld_exhibition FOREIGN KEY (eCode)\n        REFERENCES EXHIBITION(eCode),\n    CONSTRAINT fk_eld_location FOREIGN KEY (lCode)\n        REFERENCES LOCATION(lCode),\n    CONSTRAINT chk_exhibition_dates CHECK (eEndDate >= eStartDate)\n);", "tokens": ["create table", "exhibitionlocdate", "ecode", "lcode", "estartdate", "eenddate", "primary key", "foreign key", "references", "exhibition", "location", "check"], "hint": "Child table. It links EXHIBITION and LOCATION. Use composite PK (eCode, lCode), then FKs to EXHIBITION and LOCATION."}, "create_artobject": {"solution": "CREATE TABLE ARTOBJECT (\n    aoID       VARCHAR(10),\n    aoName     VARCHAR(100) NOT NULL,\n    aoType     VARCHAR(40),\n    aID        VARCHAR(10),\n    CONSTRAINT pk_artobject PRIMARY KEY (aoID),\n    CONSTRAINT fk_artobject_artist FOREIGN KEY (aID)\n        REFERENCES ARTIST(aID)\n);", "tokens": ["create table", "artobject", "aoid", "aoname", "aotype", "aid", "primary key", "foreign key", "references", "artist"], "hint": "Child table. aoID is primary key. aID is foreign key to ARTIST(aID)."}, "create_artexhibited": {"solution": "CREATE TABLE ARTEXHIBITED (\n    eCode      VARCHAR(10),\n    lCode      VARCHAR(10),\n    aoID       VARCHAR(10),\n    boothNo    INT NOT NULL,\n    CONSTRAINT pk_artexhibited PRIMARY KEY (eCode, lCode, aoID),\n    CONSTRAINT fk_artexhibited_eld FOREIGN KEY (eCode, lCode)\n        REFERENCES EXHIBITIONLOCDATE(eCode, lCode),\n    CONSTRAINT fk_artexhibited_object FOREIGN KEY (aoID)\n        REFERENCES ARTOBJECT(aoID),\n    CONSTRAINT chk_booth_no CHECK (boothNo > 0)\n);", "tokens": ["create table", "artexhibited", "ecode", "lcode", "aoid", "boothno", "primary key", "foreign key", "references", "exhibitionlocdate", "artobject", "check"], "hint": "Bridge/child table. Use composite PK (eCode, lCode, aoID). eCode+lCode references EXHIBITIONLOCDATE; aoID references ARTOBJECT."}}, "pkTasks": {"pk_location": {"solution": "ALTER TABLE LOCATION ADD CONSTRAINT pk_location PRIMARY KEY (lCode);", "tokens": ["alter table", "location", "primary key", "lcode"]}, "pk_artist": {"solution": "ALTER TABLE ARTIST ADD CONSTRAINT pk_artist PRIMARY KEY (aID);", "tokens": ["alter table", "artist", "primary key", "aid"]}, "pk_exhibition": {"solution": "ALTER TABLE EXHIBITION ADD CONSTRAINT pk_exhibition PRIMARY KEY (eCode);", "tokens": ["alter table", "exhibition", "primary key", "ecode"]}, "pk_eld": {"solution": "ALTER TABLE EXHIBITIONLOCDATE ADD CONSTRAINT pk_exhibitionlocdate PRIMARY KEY (eCode, lCode);", "tokens": ["alter table", "exhibitionlocdate", "primary key", "ecode", "lcode"]}, "pk_artobject": {"solution": "ALTER TABLE ARTOBJECT ADD CONSTRAINT pk_artobject PRIMARY KEY (aoID);", "tokens": ["alter table", "artobject", "primary key", "aoid"]}, "pk_artexhibited": {"solution": "ALTER TABLE ARTEXHIBITED ADD CONSTRAINT pk_artexhibited PRIMARY KEY (eCode, lCode, aoID);", "tokens": ["alter table", "artexhibited", "primary key", "ecode", "lcode", "aoid"]}}, "fkTasks": {"fk_eld_exhibition": {"solution": "ALTER TABLE EXHIBITIONLOCDATE ADD CONSTRAINT fk_eld_exhibition\nFOREIGN KEY (eCode) REFERENCES EXHIBITION(eCode);", "tokens": ["alter table", "exhibitionlocdate", "foreign key", "ecode", "references", "exhibition"]}, "fk_eld_location": {"solution": "ALTER TABLE EXHIBITIONLOCDATE ADD CONSTRAINT fk_eld_location\nFOREIGN KEY (lCode) REFERENCES LOCATION(lCode);", "tokens": ["alter table", "exhibitionlocdate", "foreign key", "lcode", "references", "location"]}, "fk_artobject_artist": {"solution": "ALTER TABLE ARTOBJECT ADD CONSTRAINT fk_artobject_artist\nFOREIGN KEY (aID) REFERENCES ARTIST(aID);", "tokens": ["alter table", "artobject", "foreign key", "aid", "references", "artist"]}, "fk_artexhibited_eld": {"solution": "ALTER TABLE ARTEXHIBITED ADD CONSTRAINT fk_artexhibited_eld\nFOREIGN KEY (eCode, lCode) REFERENCES EXHIBITIONLOCDATE(eCode, lCode);", "tokens": ["alter table", "artexhibited", "foreign key", "ecode", "lcode", "references", "exhibitionlocdate"]}, "fk_artexhibited_object": {"solution": "ALTER TABLE ARTEXHIBITED ADD CONSTRAINT fk_artexhibited_object\nFOREIGN KEY (aoID) REFERENCES ARTOBJECT(aoID);", "tokens": ["alter table", "artexhibited", "foreign key", "aoid", "references", "artobject"]}}, "alterTasks": {"alter_add": {"solution": "ALTER TABLE EXHIBITION ADD curatorEmail VARCHAR(100);", "tokens": ["alter table", "exhibition", "add", "curatoremail", "varchar"]}, "alter_modify": {"solution": "ALTER TABLE ARTIST MODIFY aName VARCHAR(80);", "tokens": ["alter table", "artist", "modify", "aname", "varchar", "80"]}, "alter_drop": {"solution": "ALTER TABLE EXHIBITION DROP COLUMN curatorEmail;", "tokens": ["alter table", "exhibition", "drop", "curatoremail"]}}, "extraTasks": {"extra_unique": {"solution": "ALTER TABLE EXHIBITION ADD CONSTRAINT uq_exhibition_name UNIQUE (eName);", "tokens": ["alter table", "exhibition", "unique", "ename"]}, "extra_notnull": {"solution": "ALTER TABLE ARTIST MODIFY aName VARCHAR(80) NOT NULL;", "tokens": ["alter table", "artist", "modify", "aname", "not null"]}, "extra_booth": {"solution": "ALTER TABLE ARTEXHIBITED ADD CONSTRAINT chk_booth_no CHECK (boothNo > 0);", "tokens": ["alter table", "artexhibited", "check", "boothno", ">", "0"]}, "extra_dates": {"solution": "ALTER TABLE EXHIBITIONLOCDATE ADD CONSTRAINT chk_exhibition_dates CHECK (eEndDate >= eStartDate);", "tokens": ["alter table", "exhibitionlocdate", "check", "eenddate", ">=", "estartdate"]}}, "danceCreate": {"dance_dancer": {"solution": "CREATE TABLE DANCER (\n    dancerID     VARCHAR(10),\n    dancerName   VARCHAR(80) NOT NULL,\n    dancerAge    INT,\n    CONSTRAINT pk_dancer PRIMARY KEY (dancerID),\n    CONSTRAINT chk_dancer_age CHECK (dancerAge > 0)\n);", "tokens": ["create table", "dancer", "dancerid", "dancername", "dancerage", "primary key", "check"], "hint": "Start with the parent tables first. Add primary key before foreign key. Use CHECK for score/age/length rules."}, "dance_song": {"solution": "CREATE TABLE SONG (\n    songID       VARCHAR(10),\n    songName     VARCHAR(100) NOT NULL,\n    songLength   INT NOT NULL,\n    CONSTRAINT pk_song PRIMARY KEY (songID),\n    CONSTRAINT uq_song_name UNIQUE (songName),\n    CONSTRAINT chk_song_length CHECK (songLength > 0)\n);", "tokens": ["create table", "song", "songid", "songname", "songlength", "primary key", "unique", "check"], "hint": "Start with the parent tables first. Add primary key before foreign key. Use CHECK for score/age/length rules."}, "dance_judge": {"solution": "CREATE TABLE JUDGE (\n    judgeID      VARCHAR(10),\n    judgeName    VARCHAR(80) NOT NULL,\n    CONSTRAINT pk_judge PRIMARY KEY (judgeID)\n);", "tokens": ["create table", "judge", "judgeid", "judgename", "primary key", "not null"], "hint": "Start with the parent tables first. Add primary key before foreign key. Use CHECK for score/age/length rules."}, "dance_perform": {"solution": "CREATE TABLE PERFORM (\n    perfID       VARCHAR(10),\n    dancerID     VARCHAR(10) NOT NULL,\n    songID       VARCHAR(10) NOT NULL,\n    totalPoint   INT,\n    CONSTRAINT pk_perform PRIMARY KEY (perfID),\n    CONSTRAINT fk_perform_dancer FOREIGN KEY (dancerID)\n        REFERENCES DANCER(dancerID),\n    CONSTRAINT fk_perform_song FOREIGN KEY (songID)\n        REFERENCES SONG(songID),\n    CONSTRAINT chk_total_point CHECK (totalPoint BETWEEN 0 AND 100)\n);", "tokens": ["create table", "perform", "perfid", "dancerid", "songid", "totalpoint", "primary key", "foreign key", "references", "dancer", "song", "check"], "hint": "Start with the parent tables first. Add primary key before foreign key. Use CHECK for score/age/length rules."}, "dance_judging": {"solution": "CREATE TABLE JUDGING (\n    judgeID      VARCHAR(10),\n    perfID       VARCHAR(10),\n    point        INT NOT NULL,\n    CONSTRAINT pk_judging PRIMARY KEY (judgeID, perfID),\n    CONSTRAINT fk_judging_judge FOREIGN KEY (judgeID)\n        REFERENCES JUDGE(judgeID),\n    CONSTRAINT fk_judging_perform FOREIGN KEY (perfID)\n        REFERENCES PERFORM(perfID),\n    CONSTRAINT chk_judging_point CHECK (point BETWEEN 0 AND 100)\n);", "tokens": ["create table", "judging", "judgeid", "perfid", "point", "primary key", "foreign key", "references", "judge", "perform", "check"], "hint": "Start with the parent tables first. Add primary key before foreign key. Use CHECK for score/age/length rules."}}, "planning": {"LOCATION": {"attrs": "lCode, lName, lAddress", "pk": "lCode", "fk": "-", "parent": "-"}, "ARTIST": {"attrs": "aID, aName, aCountry", "pk": "aID", "fk": "-", "parent": "-"}, "EXHIBITION": {"attrs": "eCode, eName", "pk": "eCode", "fk": "-", "parent": "-"}, "EXHIBITIONLOCDATE": {"attrs": "eCode, lCode, eStartDate, eEndDate", "pk": "eCode + lCode", "fk": "eCode, lCode", "parent": "EXHIBITION, LOCATION"}, "ARTOBJECT": {"attrs": "aoID, aoName, aoType, aID", "pk": "aoID", "fk": "aID", "parent": "ARTIST"}, "ARTEXHIBITED": {"attrs": "eCode, lCode, aoID, boothNo", "pk": "eCode + lCode + aoID", "fk": "eCode + lCode, aoID", "parent": "EXHIBITIONLOCDATE, ARTOBJECT"}}, "dancePlan": {"DANCER": {"attrs": "dancerID, dancerName, dancerAge", "pk": "dancerID", "fk": "-", "extra": "dancerName NOT NULL; dancerAge > 0"}, "SONG": {"attrs": "songID, songName, songLength", "pk": "songID", "fk": "-", "extra": "songName NOT NULL/UNIQUE; songLength > 0"}, "PERFORM": {"attrs": "perfID, dancerID, songID, totalPoint", "pk": "perfID", "fk": "dancerID, songID", "extra": "totalPoint BETWEEN 0 AND 100"}, "JUDGE": {"attrs": "judgeID, judgeName", "pk": "judgeID", "fk": "-", "extra": "judgeName NOT NULL"}, "JUDGING": {"attrs": "judgeID, perfID, point", "pk": "judgeID + perfID", "fk": "judgeID, perfID", "extra": "point BETWEEN 0 AND 100"}}, "datatypes": {"lCode": {"type": "VARCHAR(10)", "reason": "Short location code; primary key"}, "lName": {"type": "VARCHAR(80)", "reason": "Location name; text; NOT NULL recommended"}, "lAddress": {"type": "VARCHAR(150)", "reason": "Longer address text"}, "aID": {"type": "VARCHAR(10)", "reason": "Short artist identifier; primary key"}, "aName": {"type": "VARCHAR(80)", "reason": "Artist name; text; NOT NULL recommended"}, "aCountry": {"type": "VARCHAR(50)", "reason": "Country name; text"}, "eCode": {"type": "VARCHAR(10)", "reason": "Short exhibition identifier; primary key"}, "eName": {"type": "VARCHAR(100)", "reason": "Exhibition name; text; UNIQUE/NOT NULL recommended"}, "eStartDate": {"type": "DATE", "reason": "Start date"}, "eEndDate": {"type": "DATE", "reason": "End date; CHECK eEndDate >= eStartDate"}, "aoID": {"type": "VARCHAR(10)", "reason": "Short art object identifier; primary key"}, "aoName": {"type": "VARCHAR(100)", "reason": "Art object name; NOT NULL recommended"}, "aoType": {"type": "VARCHAR(40)", "reason": "Object type such as painting/sculpture"}, "boothNo": {"type": "INT", "reason": "Number; CHECK boothNo > 0"}}, "fullArtScript": "CREATE TABLE LOCATION (\n    lCode      VARCHAR(10),\n    lName      VARCHAR(80) NOT NULL,\n    lAddress   VARCHAR(150),\n    CONSTRAINT pk_location PRIMARY KEY (lCode)\n);\n\nCREATE TABLE ARTIST (\n    aID        VARCHAR(10),\n    aName      VARCHAR(80) NOT NULL,\n    aCountry   VARCHAR(50),\n    CONSTRAINT pk_artist PRIMARY KEY (aID)\n);\n\nCREATE TABLE EXHIBITION (\n    eCode      VARCHAR(10),\n    eName      VARCHAR(100) NOT NULL,\n    CONSTRAINT pk_exhibition PRIMARY KEY (eCode),\n    CONSTRAINT uq_exhibition_name UNIQUE (eName)\n);\n\nCREATE TABLE EXHIBITIONLOCDATE (\n    eCode       VARCHAR(10),\n    lCode       VARCHAR(10),\n    eStartDate  DATE NOT NULL,\n    eEndDate    DATE NOT NULL,\n    CONSTRAINT pk_exhibitionlocdate PRIMARY KEY (eCode, lCode),\n    CONSTRAINT fk_eld_exhibition FOREIGN KEY (eCode)\n        REFERENCES EXHIBITION(eCode),\n    CONSTRAINT fk_eld_location FOREIGN KEY (lCode)\n        REFERENCES LOCATION(lCode),\n    CONSTRAINT chk_exhibition_dates CHECK (eEndDate >= eStartDate)\n);\n\nCREATE TABLE ARTOBJECT (\n    aoID       VARCHAR(10),\n    aoName     VARCHAR(100) NOT NULL,\n    aoType     VARCHAR(40),\n    aID        VARCHAR(10),\n    CONSTRAINT pk_artobject PRIMARY KEY (aoID),\n    CONSTRAINT fk_artobject_artist FOREIGN KEY (aID)\n        REFERENCES ARTIST(aID)\n);\n\nCREATE TABLE ARTEXHIBITED (\n    eCode      VARCHAR(10),\n    lCode      VARCHAR(10),\n    aoID       VARCHAR(10),\n    boothNo    INT NOT NULL,\n    CONSTRAINT pk_artexhibited PRIMARY KEY (eCode, lCode, aoID),\n    CONSTRAINT fk_artexhibited_eld FOREIGN KEY (eCode, lCode)\n        REFERENCES EXHIBITIONLOCDATE(eCode, lCode),\n    CONSTRAINT fk_artexhibited_object FOREIGN KEY (aoID)\n        REFERENCES ARTOBJECT(aoID),\n    CONSTRAINT chk_booth_no CHECK (boothNo > 0)\n);", "fullDanceScript": "CREATE TABLE DANCER (\n    dancerID     VARCHAR(10),\n    dancerName   VARCHAR(80) NOT NULL,\n    dancerAge    INT,\n    CONSTRAINT pk_dancer PRIMARY KEY (dancerID),\n    CONSTRAINT chk_dancer_age CHECK (dancerAge > 0)\n);\n\nCREATE TABLE SONG (\n    songID       VARCHAR(10),\n    songName     VARCHAR(100) NOT NULL,\n    songLength   INT NOT NULL,\n    CONSTRAINT pk_song PRIMARY KEY (songID),\n    CONSTRAINT uq_song_name UNIQUE (songName),\n    CONSTRAINT chk_song_length CHECK (songLength > 0)\n);\n\nCREATE TABLE JUDGE (\n    judgeID      VARCHAR(10),\n    judgeName    VARCHAR(80) NOT NULL,\n    CONSTRAINT pk_judge PRIMARY KEY (judgeID)\n);\n\nCREATE TABLE PERFORM (\n    perfID       VARCHAR(10),\n    dancerID     VARCHAR(10) NOT NULL,\n    songID       VARCHAR(10) NOT NULL,\n    totalPoint   INT,\n    CONSTRAINT pk_perform PRIMARY KEY (perfID),\n    CONSTRAINT fk_perform_dancer FOREIGN KEY (dancerID)\n        REFERENCES DANCER(dancerID),\n    CONSTRAINT fk_perform_song FOREIGN KEY (songID)\n        REFERENCES SONG(songID),\n    CONSTRAINT chk_total_point CHECK (totalPoint BETWEEN 0 AND 100)\n);\n\nCREATE TABLE JUDGING (\n    judgeID      VARCHAR(10),\n    perfID       VARCHAR(10),\n    point        INT NOT NULL,\n    CONSTRAINT pk_judging PRIMARY KEY (judgeID, perfID),\n    CONSTRAINT fk_judging_judge FOREIGN KEY (judgeID)\n        REFERENCES JUDGE(judgeID),\n    CONSTRAINT fk_judging_perform FOREIGN KEY (perfID)\n        REFERENCES PERFORM(perfID),\n    CONSTRAINT chk_judging_point CHECK (point BETWEEN 0 AND 100)\n);"};
+DATA.dropSql = {"solution": "DROP TABLE ARTEXHIBITED;\nDROP TABLE EXHIBITIONLOCDATE;\nDROP TABLE ARTOBJECT;\nDROP TABLE EXHIBITION;\nDROP TABLE LOCATION;\nDROP TABLE ARTIST;", "tokens": ["drop table", "artexhibited", "exhibitionlocdate", "artobject", "exhibition", "location", "artist"]};
+const STORAGE_PREFIX = 'lab7_ddl_interactive_v3_';
+
+function $(id) { return document.getElementById(id); }
+function $all(sel) { return Array.from(document.querySelectorAll(sel)); }
+function norm(s) { return (s || '').toLowerCase().replace(/[;`"']/g,' ').replace(/\s+/g,' ').trim(); }
+function cleanToken(t) { return norm(t).replace(/[()]/g,'').trim(); }
+function valueOf(id) { const el=$(id); return el ? el.value : ''; }
+function setValue(id, val) { const el=$(id); if(el) { el.value = val; saveField(el); } }
+function containsToken(text, token) {
+  const n = norm(text);
+  const tok = norm(token);
+  if (tok === '>=') return text.includes('>=') || n.includes('greater than or equal') || n.includes('same as or after');
+  if (tok === '>') return text.includes('>') || n.includes('greater than');
+  if (tok.includes(' ')) return n.includes(tok);
+  return n.includes(tok);
+}
+function scoreTokens(text, tokens) {
+  const found = tokens.filter(t => containsToken(text, t));
+  return {found, missing: tokens.filter(t => !containsToken(text, t)), pct: tokens.length ? Math.round(found.length/tokens.length*100) : 0};
+}
+function feedback(id, cls, msg) {
+  const fb = $('fb_'+id) || $(id);
+  if(!fb) return;
+  fb.className = 'feedback ' + cls;
+  fb.innerHTML = msg;
+}
+function markTask(id, done) {
+  const task = $('task_'+id) || ( $(id) ? $(id).closest('.task') : null );
+  if(task) task.classList.toggle('done', !!done);
+  updateProgress();
+}
+function getTaskData(task) {
+  if(DATA.warmups[task]) return DATA.warmups[task];
+  if(DATA.artCreate[task]) return DATA.artCreate[task];
+  if(DATA.pkTasks[task]) return DATA.pkTasks[task];
+  if(DATA.fkTasks[task]) return DATA.fkTasks[task];
+  if(DATA.alterTasks[task]) return DATA.alterTasks[task];
+  if(DATA.extraTasks[task]) return DATA.extraTasks[task];
+  if(DATA.danceCreate[task]) return DATA.danceCreate[task];
+  if(task === 'drop_sql') return DATA.dropSql;
+  return null;
+}
+function checkTask(task) {
+  const data = getTaskData(task);
+  if(!data) return;
+  const txt = valueOf(task);
+  if(!txt.trim()) { feedback(task, 'no', 'Please type your answer first.'); markTask(task,false); return; }
+  const sc = scoreTokens(txt, data.tokens || []);
+  if(sc.pct >= 85) { feedback(task, 'ok', 'Good. Key SQL parts found ('+sc.pct+'%).'); markTask(task,true); }
+  else if(sc.pct >= 50) { feedback(task, 'partial', 'Partly correct ('+sc.pct+'%). Missing: <b>'+sc.missing.join(', ')+'</b>'); markTask(task,false); }
+  else { feedback(task, 'no', 'Not enough key SQL parts yet ('+sc.pct+'%). Missing: <b>'+sc.missing.join(', ')+'</b>'); markTask(task,false); }
+}
+function showSolution(task) {
+  const data = getTaskData(task);
+  const pre = $('sol_'+task);
+  if(!data || !pre) return;
+  pre.textContent = data.solution || 'No solution stored.';
+  pre.classList.toggle('hidden');
+}
+function showHint(task) {
+  const data = getTaskData(task);
+  if(!data) return;
+  const msg = data.hint || ('Your answer should include: ' + (data.tokens || []).join(', '));
+  feedback(task, 'partial', '<b>Hint:</b> '+msg);
+}
+function copyTask(task) {
+  const el = $(task); if(!el) return;
+  navigator.clipboard && navigator.clipboard.writeText(el.value || '').then(()=>feedback(task,'ok','Copied.')).catch(()=>feedback(task,'partial','Select the text and copy manually.'));
+}
+function saveField(el) { if(el.id) localStorage.setItem(STORAGE_PREFIX+el.id, el.value); }
+function loadSaved() {
+  $all('input.answer, textarea.answer, select.answer').forEach(el => {
+    const v = localStorage.getItem(STORAGE_PREFIX+el.id);
+    if(v !== null) el.value = v;
+    el.addEventListener('input', () => saveField(el));
+    el.addEventListener('change', () => saveField(el));
+  });
+}
+function checkPlan(table) {
+  const exp = DATA.planning[table];
+  let score = 0; let missing=[];
+  ['attrs','pk','fk','parent'].forEach(field => {
+    const val = valueOf('plan_'+table+'_'+field);
+    const expected = exp[field];
+    const parts = expected === '-' ? ['-'] : expected.split(/[,+]/).map(x=>x.trim()).filter(Boolean);
+    const ok = expected === '-' ? (norm(val).includes('-') || norm(val).includes('none') || norm(val).includes('no')) : parts.every(p => containsToken(val,p));
+    if(ok) score++; else missing.push(field+': '+expected);
+  });
+  const pct = Math.round(score/4*100);
+  const id = 'plan_'+table;
+  if(pct === 100) { feedback(id,'ok','Correct planning for '+table+'.'); markTask(id,true); }
+  else { feedback(id,pct>=50?'partial':'no','Check these parts: <b>'+missing.join('; ')+'</b>'); markTask(id,false); }
+}
+function fillPlan(table) {
+  const exp = DATA.planning[table];
+  ['attrs','pk','fk','parent'].forEach(field => setValue('plan_'+table+'_'+field, exp[field]));
+  feedback('plan_'+table,'ok','Sample answer inserted.'); markTask('plan_'+table,true);
+}
+function checkDtype(attr) {
+  const exp = DATA.datatypes[attr];
+  const val = valueOf('dtype_'+attr);
+  let ok = false;
+  const n = norm(val);
+  if(exp.type.includes('VARCHAR')) ok = n.includes('varchar') || n.includes('char');
+  else if(exp.type === 'DATE') ok = n.includes('date');
+  else if(exp.type === 'INT') ok = n.includes('int') || n.includes('number') || n.includes('numeric');
+  const id = 'dtype_'+attr;
+  if(ok) { feedback(id,'ok','Good. Suggested: '+exp.type+'. '+exp.reason); markTask(id,true); }
+  else { feedback(id,'partial','Suggested type: <b>'+exp.type+'</b>. Reason: '+exp.reason); markTask(id,false); }
+}
+function fillDtype(attr) {
+  const exp = DATA.datatypes[attr];
+  setValue('dtype_'+attr, exp.type); setValue('dtype_reason_'+attr, exp.reason);
+  let c = '';
+  if(['lCode','aID','eCode','aoID'].includes(attr)) c='PRIMARY KEY';
+  if(['eStartDate','eEndDate'].includes(attr)) c='NOT NULL';
+  if(attr==='boothNo') c='NOT NULL, CHECK > 0';
+  if(['lName','aName','eName','aoName'].includes(attr)) c='NOT NULL';
+  setValue('dtype_constraint_'+attr, c || 'None');
+  feedback('dtype_'+attr,'ok','Sample answer inserted.'); markTask('dtype_'+attr,true);
+}
+function checkDPlan(table) {
+  const exp = DATA.dancePlan[table]; let score=0; let missing=[];
+  ['attrs','pk','fk','extra'].forEach(field => {
+    const val = valueOf('dplan_'+table+'_'+field);
+    const expected = exp[field];
+    const parts = expected === '-' ? ['-'] : expected.split(/[,;+]/).map(x=>x.trim()).filter(Boolean);
+    const ok = expected === '-' ? (norm(val).includes('-') || norm(val).includes('none') || norm(val).includes('no')) : parts.some(p => containsToken(val,p));
+    if(ok) score++; else missing.push(field+': '+expected);
+  });
+  const id='dplan_'+table; const pct=Math.round(score/4*100);
+  if(pct>=75) { feedback(id,'ok','Good planning for '+table+'.'); markTask(id,true); }
+  else { feedback(id,pct>=50?'partial':'no','Review: <b>'+missing.join('; ')+'</b>'); markTask(id,false); }
+}
+function fillDPlan(table) {
+  const exp = DATA.dancePlan[table]; ['attrs','pk','fk','extra'].forEach(field => setValue('dplan_'+table+'_'+field, exp[field]));
+  feedback('dplan_'+table,'ok','Sample answer inserted.'); markTask('dplan_'+table,true);
+}
+function insertArtScript() { Object.keys(DATA.artCreate).forEach(k => setValue(k, DATA.artCreate[k].solution)); updateProgress(); }
+function insertDanceScript() { Object.keys(DATA.danceCreate).forEach(k => setValue(k, DATA.danceCreate[k].solution)); updateProgress(); }
+function checkArtAll() { Object.keys(DATA.artCreate).forEach(checkTask); }
+function checkDanceAll() { Object.keys(DATA.danceCreate).forEach(checkTask); }
+function checkAll() {
+  Object.keys(DATA.warmups).forEach(checkTask); Object.keys(DATA.artCreate).forEach(checkTask); Object.keys(DATA.pkTasks).forEach(checkTask); Object.keys(DATA.fkTasks).forEach(checkTask); Object.keys(DATA.alterTasks).forEach(checkTask); Object.keys(DATA.extraTasks).forEach(checkTask); Object.keys(DATA.danceCreate).forEach(checkTask); checkTask('drop_sql'); updateProgress();
+}
+function moveItem(btn, dir) {
+  const li = btn.closest('li'); if(!li) return;
+  if(dir==='up' && li.previousElementSibling) li.parentNode.insertBefore(li, li.previousElementSibling);
+  if(dir==='down' && li.nextElementSibling) li.parentNode.insertBefore(li.nextElementSibling, li);
+}
+function checkDropOrder() {
+  const order = $all('#dropList li').map(li=>li.dataset.table);
+  const pos = Object.fromEntries(order.map((t,i)=>[t,i]));
+  const ok = pos.ARTEXHIBITED < pos.EXHIBITIONLOCDATE && pos.ARTEXHIBITED < pos.ARTOBJECT && pos.EXHIBITIONLOCDATE < pos.EXHIBITION && pos.EXHIBITIONLOCDATE < pos.LOCATION && pos.ARTOBJECT < pos.ARTIST;
+  if(ok) { feedback('drop','ok','Safe dependency order. Child tables are before their parent tables.'); }
+  else { feedback('drop','no','Not safe yet. ARTEXHIBITED must be before EXHIBITIONLOCDATE and ARTOBJECT. EXHIBITIONLOCDATE must be before EXHIBITION and LOCATION. ARTOBJECT must be before ARTIST.'); }
+}
+function solutionDrop() {
+  const order = ['ARTEXHIBITED','EXHIBITIONLOCDATE','ARTOBJECT','EXHIBITION','LOCATION','ARTIST'];
+  const list = $('dropList');
+  order.forEach(t => { const li = $all('#dropList li').find(x=>x.dataset.table===t); if(li) list.appendChild(li); });
+  setValue('drop_sql', DATA.dropSql.solution);
+  feedback('drop','ok','Safe order inserted.');
+}
+function updateProgress() {
+  const answers = $all('input.answer, textarea.answer').filter(el => el.id !== 'exportBox');
+  const filled = answers.filter(el => (el.value || '').trim().length > 0).length;
+  const pct = answers.length ? Math.round(filled / answers.length * 100) : 0;
+  $('progressBar').style.width = pct + '%';
+  $('progressText').textContent = 'Progress: ' + pct + '%';
+}
+function generateExport() {
+  const lines = [];
+  lines.push('LAB #7 SQL DDL INTERACTIVE LAB SUBMISSION');
+  lines.push('=================================================');
+  lines.push('Student Name: ' + valueOf('studentName'));
+  lines.push('Student ID: ' + valueOf('studentID'));
+  lines.push('Lab Group: ' + valueOf('labGroup'));
+  lines.push('Date: ' + valueOf('labDate'));
+  lines.push('Tutor/Lecturer: ' + valueOf('tutorName'));
+  lines.push('Submission Status: ' + valueOf('submissionStatus'));
+  lines.push('');
+  $all('.answer').forEach(el => {
+    if(el.id === 'exportBox') return;
+    const label = el.dataset.label || el.id;
+    if((el.value || '').trim()) { lines.push('\n--- ' + label + ' ---'); lines.push(el.value); }
+  });
+  setValue('exportBox', lines.join('\n')); 
+}
+function downloadExport() {
+  if(!valueOf('exportBox').trim()) generateExport();
+  const blob = new Blob([valueOf('exportBox')], {type:'text/plain'});
+  const a = document.createElement('a');
+  const sid = valueOf('studentID') || 'student';
+  a.href = URL.createObjectURL(blob); a.download = 'Lab7_SQL_DDL_Submission_' + sid.replace(/[^a-z0-9_-]/gi,'_') + '.txt';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function copyExport() {
+  if(!valueOf('exportBox').trim()) generateExport();
+  navigator.clipboard && navigator.clipboard.writeText(valueOf('exportBox')).then(()=>alert('Submission text copied.')).catch(()=>alert('Copy failed. Please select and copy manually.'));
+}
+function copyAllSql() {
+  const sql = $all('textarea.sqlbox').map(t => t.value.trim()).filter(Boolean).join('\n\n');
+  navigator.clipboard && navigator.clipboard.writeText(sql).then(()=>alert('All SQL copied.')).catch(()=>alert('Copy failed. Please select and copy manually.'));
+}
+function clearSaved() {
+  if(!confirm('Clear all saved answers in this browser?')) return;
+  Object.keys(localStorage).filter(k=>k.startsWith(STORAGE_PREFIX)).forEach(k=>localStorage.removeItem(k));
+  $all('input.answer, textarea.answer, select.answer').forEach(el=>el.value='');
+  $all('.feedback').forEach(f=>{ f.className='feedback'; f.innerHTML=''; });
+  $all('.solution').forEach(s=>s.classList.add('hidden'));
+  updateProgress();
+}
+
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('button'); if(!btn) return;
+  const action = btn.dataset.action; const task = btn.dataset.task;
+  if(action==='check') checkTask(task);
+  else if(action==='solution') showSolution(task);
+  else if(action==='hint') showHint(task);
+  else if(action==='copy') copyTask(task);
+  else if(action==='check-plan') checkPlan(btn.dataset.table);
+  else if(action==='fill-plan') fillPlan(btn.dataset.table);
+  else if(action==='check-dtype') checkDtype(btn.dataset.attr);
+  else if(action==='fill-dtype') fillDtype(btn.dataset.attr);
+  else if(action==='check-dplan') checkDPlan(btn.dataset.table);
+  else if(action==='fill-dplan') fillDPlan(btn.dataset.table);
+  else if(action==='insert-art-script') insertArtScript();
+  else if(action==='insert-dance-script') insertDanceScript();
+  else if(action==='check-art-all') checkArtAll();
+  else if(action==='check-dance-all') checkDanceAll();
+  else if(action==='up') moveItem(btn,'up');
+  else if(action==='down') moveItem(btn,'down');
+  else if(action==='check-drop') checkDropOrder();
+  else if(action==='solution-drop') solutionDrop();
+  else if(action==='check-all') checkAll();
+  else if(action==='generate-export') generateExport();
+  else if(action==='download-export') downloadExport();
+  else if(action==='copy-export') copyExport();
+  else if(action==='copy-sql') copyAllSql();
+  else if(action==='print') window.print();
+  else if(action==='clear') clearSaved();
+});
+
+document.addEventListener('DOMContentLoaded', () => { loadSaved(); updateProgress(); });
+</script>
+
+<!-- Added for GitHub Pages course portal -->
+<style>
+  .course-portal-actions{position:fixed;left:18px;bottom:18px;z-index:99999;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-family:Arial,Helvetica,sans-serif}
+  .course-portal-actions a{text-decoration:none;background:#0f5b8f;color:#fff;border-radius:999px;padding:9px 13px;font-weight:700;font-size:13px;box-shadow:0 5px 18px rgba(15,23,42,.22)}
+  .course-portal-actions a.secondary{background:#0f766e}
+  @media print{.course-portal-actions{display:none!important}}
+</style>
+<div class="course-portal-actions" aria-label="Course portal actions">
+  <a href="../index.html" title="Back to all labs">All Labs</a>
+  <a class="secondary" href="../submit.html?lab=Lab%207" title="Submit result for Lab 7: SQL Data Definition Language">Submit Result</a>
+</div>
+
+</body>
+</html>

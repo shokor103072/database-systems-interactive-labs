@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lab #8 Interactive SQL DML Tutorial</title>
+<style>
+  :root{
+    --bg:#f4f7fb; --card:#ffffff; --ink:#1f2937; --muted:#64748b; --line:#dbe4ef;
+    --brand:#0f5d7e; --brand2:#0ea5e9; --ok:#15803d; --warn:#b45309; --bad:#b91c1c;
+    --soft:#e8f4fb; --soft2:#f0f9ff; --shadow:0 8px 24px rgba(15, 23, 42, .08);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial, Helvetica, sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+  header{background:linear-gradient(135deg,#0f5d7e,#0ea5e9);color:white;padding:28px 18px;box-shadow:var(--shadow)}
+  .wrap{max-width:1180px;margin:0 auto}
+  h1{margin:0;font-size:30px;letter-spacing:.2px}
+  h2{color:var(--brand);border-bottom:2px solid var(--line);padding-bottom:8px;margin-top:28px}
+  h3{color:#144b63;margin-top:22px}
+  h4{margin:14px 0 8px;color:#334155}
+  p{margin:9px 0}.subtitle{font-size:16px;opacity:.95;margin-top:6px}
+  .top-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .btn{border:0;border-radius:9px;padding:9px 13px;background:#e2e8f0;color:#0f172a;cursor:pointer;font-weight:700;transition:.15s;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .btn:hover{transform:translateY(-1px);filter:brightness(.98)}
+  .btn.primary{background:#0f5d7e;color:white}.btn.secondary{background:#0369a1;color:white}.btn.ok{background:#15803d;color:white}.btn.warn{background:#b45309;color:white}.btn.bad{background:#b91c1c;color:white}.btn.ghost{background:white;color:#0f5d7e;border:1px solid #b6d8e8}
+  main{padding:18px}.grid{display:grid;grid-template-columns:280px minmax(0,1fr);gap:18px;align-items:start}.side{position:sticky;top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow)}
+  .side a{display:block;text-decoration:none;color:#0f5d7e;padding:7px 8px;border-radius:8px;font-size:14px}.side a:hover{background:var(--soft)}
+  .content{min-width:0}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+  .note{background:#e8f4fb;border-left:5px solid #0ea5e9;border-radius:10px;padding:13px;margin:14px 0}.safety{background:#fff7ed;border-left:5px solid #f97316;border-radius:10px;padding:13px;margin:14px 0}.success{background:#ecfdf5;border-left:5px solid #16a34a;border-radius:10px;padding:13px;margin:14px 0}.danger{background:#fef2f2;border-left:5px solid #ef4444;border-radius:10px;padding:13px;margin:14px 0}
+  table{width:100%;border-collapse:collapse;margin:12px 0;background:white}th,td{border:1px solid #cbd5e1;padding:8px;vertical-align:top}th{background:#dff0f8;text-align:left;color:#17394a}.small{font-size:13px;color:var(--muted)}
+  input,textarea,select{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:white;color:var(--ink)}textarea{min-height:92px;font-family:Consolas, Monaco, 'Courier New', monospace;font-size:13px;line-height:1.45;resize:vertical}.big textarea, textarea.big{min-height:210px}.mini textarea{min-height:55px}.student-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.student-grid label{font-weight:bold;font-size:13px;color:#334155}
+  .code{font-family:Consolas, Monaco, 'Courier New', monospace;background:#0f172a;color:#e2e8f0;border-radius:10px;padding:12px;overflow:auto;white-space:pre-wrap;font-size:13px}.schema{background:#f8fafc;border:1px dashed #94a3b8;border-radius:12px;padding:14px;font-family:Consolas, Monaco, 'Courier New', monospace;white-space:pre-wrap}
+  .exercise{border:1px solid #dbe4ef;border-radius:14px;padding:15px;margin:14px 0;background:#fff}.exercise.done{border-color:#86efac;background:#f7fff9}.exercise.partial{border-color:#fcd34d;background:#fffdf2}.exercise.fail{border-color:#fca5a5;background:#fff7f7}
+  .exercise-title{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.badge{display:inline-block;padding:3px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#e2e8f0;color:#334155}.badge.ok{background:#dcfce7;color:#166534}.badge.warn{background:#fef3c7;color:#92400e}.badge.bad{background:#fee2e2;color:#991b1b}
+  .feedback{margin-top:8px;padding:10px;border-radius:9px;background:#f8fafc;border:1px solid #e2e8f0;display:none}.feedback.show{display:block}.hint,.solution{display:none;margin-top:10px}.hint.show{display:block;background:#fffbeb;border-left:4px solid #f59e0b;padding:10px;border-radius:8px}.solution.show{display:block;background:#ecfdf5;border-left:4px solid #10b981;padding:10px;border-radius:8px}.solution pre{white-space:pre-wrap;margin:0;font-family:Consolas, Monaco, 'Courier New', monospace;font-size:13px}
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px}.threecol{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.pillbox{display:flex;gap:8px;flex-wrap:wrap}.pill{background:#e0f2fe;color:#075985;border:1px solid #bae6fd;border-radius:999px;padding:4px 10px;font-weight:700;font-size:13px}.checklist label{display:flex;gap:8px;align-items:flex-start;padding:6px 0}.checklist input{width:auto;margin-top:5px}
+  .progress-wrap{background:rgba(255,255,255,.22);height:13px;border-radius:999px;overflow:hidden;margin-top:14px}.progress-bar{height:13px;width:0%;background:#bbf7d0;transition:.25s}.progress-text{font-size:13px;margin-top:5px}.kbd{font-family:Consolas,monospace;background:#e2e8f0;border:1px solid #cbd5e1;border-radius:5px;padding:1px 5px}.rubric td:nth-child(2){font-weight:bold;text-align:center;width:90px}
+  .print-only{display:none}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}.side{position:static}.student-grid,.twocol,.threecol{grid-template-columns:1fr}}
+  @media print{body{background:white}.side,.top-actions,.btn,.no-print{display:none!important}.grid{display:block}.card,.exercise{box-shadow:none;border:1px solid #999;page-break-inside:avoid}.print-only{display:block}textarea,input{border:1px solid #999}.solution,.hint,.feedback{display:none!important}header{box-shadow:none}.content{width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>LAB #8 Interactive Tutorial: SQL Data Manipulation Language (DML)</h1>
+    <div class="subtitle">TEB1143 Database Systems | Learn by doing: INSERT, UPDATE, DELETE, NULL, foreign keys, selected attributes, and safe row changes</div>
+    <div class="top-actions no-print">
+      <button class="btn primary" onclick="checkAll()">Check All Completed Tasks</button>
+      <button class="btn secondary" onclick="exportAnswers()">Export Answers</button>
+      <button class="btn ghost" onclick="window.print()">Print / Save as PDF</button>
+      <button class="btn bad" onclick="clearSaved()">Clear Saved Answers</button>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="progress-text" id="progressText">Progress: 0%</div>
+  </div>
+</header>
+<main class="wrap grid">
+  <nav class="side no-print">
+    <strong>Quick Navigation</strong>
+    <a href="#student">Student details</a>
+    <a href="#outcomes">1. Learning outcomes</a>
+    <a href="#notes">2. DML notes</a>
+    <a href="#method">3. Guided method</a>
+    <a href="#warmup">4. Warm-up</a>
+    <a href="#art-schema">5. Art Exhibition DML</a>
+    <a href="#planning">5.1 Planning order</a>
+    <a href="#insert-parent">5.2 INSERT parents</a>
+    <a href="#insert-child">5.3 INSERT children</a>
+    <a href="#update">5.4 UPDATE practice</a>
+    <a href="#delete">5.5 DELETE practice</a>
+    <a href="#debug">5.6 Debug DML</a>
+    <a href="#dance">6. Dancing Competition</a>
+    <a href="#submit">7. Submission</a>
+    <a href="#rubric">8. Rubric</a>
+  </nav>
+
+  <section class="content">
+    <div class="card" id="student">
+      <h2>Student Details</h2>
+      <div class="student-grid">
+        <label>Student Name<input data-save="studentName" placeholder="Type your name"></label>
+        <label>Student ID<input data-save="studentID" placeholder="Type your student ID"></label>
+        <label>Lab Group<input data-save="labGroup" placeholder="e.g., 2-4 PM / 4-6 PM"></label>
+        <label>Date<input data-save="labDate" placeholder="e.g., 9/6/2026"></label>
+      </div>
+      <p class="small">Your answers are auto-saved in this browser. Use <b>Export Answers</b> before submission.</p>
+    </div>
+
+    <div class="card" id="outcomes">
+      <h2>1. Learning Outcomes</h2>
+      <ul>
+        <li>Use SQL DML statements to <b>insert</b> data into tables.</li>
+        <li><b>Update</b> a single row, multiple rows, all rows, and multiple attributes correctly.</li>
+        <li><b>Delete</b> a single row, multiple rows, and all rows safely.</li>
+        <li>Apply DML while respecting primary-key and foreign-key constraints.</li>
+        <li>Write and submit a complete DML script for a given relational schema.</li>
+      </ul>
+      <div class="note"><b>Learning style for this HTML:</b> Read a short instruction, type your SQL, click <b>Check</b>, then use <b>Hint</b> or <b>Solution</b> only after trying.</div>
+    </div>
+
+    <div class="card" id="notes">
+      <h2>2. Short Notes: SQL DML Commands</h2>
+      <table>
+        <tr><th>DML Command</th><th>Purpose</th><th>Basic Syntax</th><th>Student Reminder</th></tr>
+        <tr><td><b>INSERT</b></td><td>Add new row(s) into a table.</td><td><code>INSERT INTO tableName (col1, col2) VALUES (value1, value2);</code></td><td>Insert parent rows before child rows when foreign keys exist.</td></tr>
+        <tr><td><b>INSERT with selected attributes</b></td><td>Insert only selected columns and let nullable/default columns be empty/default.</td><td><code>INSERT INTO ARTIST (aID, aName) VALUES ('A04','Local Artist');</code></td><td>Only omit columns that allow NULL or have DEFAULT values.</td></tr>
+        <tr><td><b>NULL</b></td><td>Represents missing, unknown, or not applicable data.</td><td><code>INSERT INTO ARTIST VALUES ('A03','Unknown', NULL);</code></td><td>Do not put NULL inside quotation marks.</td></tr>
+        <tr><td><b>UPDATE</b></td><td>Modify existing row(s).</td><td><code>UPDATE tableName SET columnName = newValue WHERE condition;</code></td><td>Always use WHERE unless you intentionally update every row.</td></tr>
+        <tr><td><b>DELETE</b></td><td>Remove existing row(s).</td><td><code>DELETE FROM tableName WHERE condition;</code></td><td>Delete child rows before parent rows if foreign keys exist.</td></tr>
+      </table>
+      <div class="safety"><b>Important safety rule:</b> Before running UPDATE or DELETE, first write and test a SELECT statement using the same WHERE condition. This prevents accidentally changing or deleting all rows.</div>
+      <div class="pillbox"><span class="pill">Parent first for INSERT</span><span class="pill">Child first for DELETE</span><span class="pill">Use WHERE carefully</span><span class="pill">NULL is not 'NULL'</span></div>
+    </div>
+
+    <div class="card" id="method">
+      <h2>3. Guided Method for Writing DML Statements</h2>
+      <table>
+        <tr><th>Step</th><th>Action</th><th>Try it in your mind</th></tr>
+        <tr><td>Step 1</td><td>Identify the table that will be inserted, updated, or deleted from.</td><td>Which table name comes after INSERT INTO, UPDATE, or DELETE FROM?</td></tr>
+        <tr><td>Step 2</td><td>Check the table structure: primary key, foreign keys, nullable columns, and data types.</td><td>Does every value match the column type?</td></tr>
+        <tr><td>Step 3</td><td>For INSERT, insert parent tables before child tables.</td><td>Can the FK value already be found in the parent table?</td></tr>
+        <tr><td>Step 4</td><td>For UPDATE, decide whether the change affects one row, few rows, all rows, or multiple columns.</td><td>Do you need a WHERE clause?</td></tr>
+        <tr><td>Step 5</td><td>For DELETE, delete child rows before parent rows to avoid FK errors.</td><td>Will another table still reference this row?</td></tr>
+        <tr><td>Step 6</td><td>Use SELECT to verify rows before UPDATE/DELETE.</td><td><code>SELECT * FROM table WHERE condition;</code></td></tr>
+        <tr><td>Step 7</td><td>Run the command and record the result/error. Correct the syntax or constraint problem.</td><td>Syntax error or constraint error?</td></tr>
+      </table>
+    </div>
+
+    <div class="card" id="warmup">
+      <h2>4. Warm-Up Activity: Match the DML Statement to the Task</h2>
+      <p>Type a suitable SQL statement for each task. These are short practice questions before the main lab.</p>
+      <div id="warmupContainer"></div>
+    </div>
+
+    <div class="card" id="art-schema">
+      <h2>5. Main Lab Exercise 1: Art Exhibition DML</h2>
+      <p>Use the 3NF Art Exhibition schema below. These are the tables created in the previous DDL lab. In this lab, you will manipulate the data stored inside these tables.</p>
+      <div class="schema">LOCATION(lCode, lName, lAddress)
+ARTIST(aID, aName, aCountry)
+EXHIBITION(eCode, eName)
+EXHIBITIONLOCDATE(eCode, lCode, eStartDate, eEndDate)
+ARTOBJECT(aoID, aoName, aoType, aID)
+ARTEXHIBITED(eCode, lCode, aoID, boothNo)
+
+Notes: l = location, a = artist, e = exhibition, ao = art object.
+Primary/composite keys and foreign keys follow the Lab #7 DDL design.</div>
+      <div class="note"><b>Dependency idea:</b> LOCATION, ARTIST, and EXHIBITION are parent tables. EXHIBITIONLOCDATE and ARTOBJECT depend on parent tables. ARTEXHIBITED is the most dependent child table.</div>
+    </div>
+
+    <div class="card" id="planning">
+      <h2>5.1 Activity A: DML Planning - Table Order and Dependencies</h2>
+      <p>Complete the planning table. This is important because wrong INSERT/DELETE order causes foreign-key errors.</p>
+      <div class="exercise" id="ex-plan">
+        <div class="exercise-title"><h3>Planning Table</h3><span class="badge" id="badge-plan">Not checked</span></div>
+        <table>
+          <tr><th>Table</th><th>Primary key</th><th>Foreign key(s)</th><th>Parent table(s)</th><th>Safe INSERT order</th><th>Safe DELETE order</th></tr>
+          <tr><td>LOCATION</td><td><input data-save="plan_location_pk"></td><td><input data-save="plan_location_fk"></td><td><input data-save="plan_location_parent"></td><td><input data-save="plan_location_insert"></td><td><input data-save="plan_location_delete"></td></tr>
+          <tr><td>ARTIST</td><td><input data-save="plan_artist_pk"></td><td><input data-save="plan_artist_fk"></td><td><input data-save="plan_artist_parent"></td><td><input data-save="plan_artist_insert"></td><td><input data-save="plan_artist_delete"></td></tr>
+          <tr><td>EXHIBITION</td><td><input data-save="plan_exhibition_pk"></td><td><input data-save="plan_exhibition_fk"></td><td><input data-save="plan_exhibition_parent"></td><td><input data-save="plan_exhibition_insert"></td><td><input data-save="plan_exhibition_delete"></td></tr>
+          <tr><td>EXHIBITIONLOCDATE</td><td><input data-save="plan_eld_pk"></td><td><input data-save="plan_eld_fk"></td><td><input data-save="plan_eld_parent"></td><td><input data-save="plan_eld_insert"></td><td><input data-save="plan_eld_delete"></td></tr>
+          <tr><td>ARTOBJECT</td><td><input data-save="plan_obj_pk"></td><td><input data-save="plan_obj_fk"></td><td><input data-save="plan_obj_parent"></td><td><input data-save="plan_obj_insert"></td><td><input data-save="plan_obj_delete"></td></tr>
+          <tr><td>ARTEXHIBITED</td><td><input data-save="plan_aex_pk"></td><td><input data-save="plan_aex_fk"></td><td><input data-save="plan_aex_parent"></td><td><input data-save="plan_aex_insert"></td><td><input data-save="plan_aex_delete"></td></tr>
+        </table>
+        <button class="btn primary" onclick="checkPlan()">Check Planning Table</button>
+        <button class="btn warn" onclick="toggleBox('hint-plan')">View Hint</button>
+        <button class="btn ok" onclick="toggleBox('sol-plan')">View Solution</button>
+        <div class="feedback" id="fb-plan"></div>
+        <div class="hint" id="hint-plan">Parent tables have no foreign keys. Insert them first. The deepest child is ARTEXHIBITED, so delete it first.</div>
+        <div class="solution" id="sol-plan"><pre>LOCATION: PK lCode; no FK; insert order 1; delete order 5 or 6
+ARTIST: PK aID; no FK; insert order 1; delete order 5 or 6
+EXHIBITION: PK eCode; no FK; insert order 1; delete order 5 or 6
+EXHIBITIONLOCDATE: PK eCode + lCode; FKs eCode, lCode; parents EXHIBITION, LOCATION; insert order 2; delete order 2
+ARTOBJECT: PK aoID; FK aID; parent ARTIST; insert order 2; delete order 3
+ARTEXHIBITED: PK eCode + lCode + aoID; FKs eCode + lCode, aoID; parents EXHIBITIONLOCDATE, ARTOBJECT; insert order 3; delete order 1</pre></div>
+      </div>
+    </div>
+
+    <div class="card" id="insert-parent">
+      <h2>5.2 Activity B: INSERT Data into Parent Tables</h2>
+      <p>Write INSERT statements for LOCATION, ARTIST, and EXHIBITION. Include at least three rows for LOCATION and ARTIST, at least two rows for EXHIBITION. One row should show <b>NULL</b>, and one command should use <b>selected attributes only</b>.</p>
+      <div id="insertParentContainer"></div>
+    </div>
+
+    <div class="card" id="insert-child">
+      <h2>5.3 Activity C: INSERT Data into Child Tables Using Foreign Keys</h2>
+      <p>Now insert data into child tables. Every foreign-key value must already exist in the parent table.</p>
+      <div id="insertChildContainer"></div>
+      <div class="exercise" id="ex-fk-reflection">
+        <div class="exercise-title"><h3>Foreign-Key Error Reflection</h3><span class="badge" id="badge-fk-reflection">Not checked</span></div>
+        <p>Write one foreign-key error you might get if you insert child data before parent data, and explain how to fix it.</p>
+        <textarea data-save="fk_reflection" placeholder="Example: ARTOBJECT references A99 but A99 does not exist in ARTIST..."></textarea>
+        <button class="btn primary" onclick="checkFreeText('fk-reflection',['foreign','key','parent','insert','exist'])">Check Reflection</button>
+        <button class="btn warn" onclick="toggleBox('hint-fk-reflection')">View Hint</button>
+        <button class="btn ok" onclick="toggleBox('sol-fk-reflection')">View Sample Answer</button>
+        <div class="feedback" id="fb-fk-reflection"></div>
+        <div class="hint" id="hint-fk-reflection">Mention that the child table contains a foreign-key value that cannot be found in the parent table.</div>
+        <div class="solution" id="sol-fk-reflection"><pre>If I insert ARTOBJECT ('AO99','New Art','Painting','A99') before inserting artist A99 into ARTIST, the command may fail because A99 does not exist in the parent ARTIST table. To fix it, insert the missing parent row first or change the foreign-key value to an existing aID.</pre></div>
+      </div>
+    </div>
+
+    <div class="card" id="update">
+      <h2>5.4 Activity D: UPDATE Practice</h2>
+      <p>Write UPDATE statements for four cases. Use <b>WHERE</b> for single-row and multi-row updates. Do not use WHERE only when you intentionally update all rows.</p>
+      <div id="updateContainer"></div>
+      <div class="safety"><b>Before running an UPDATE:</b> test the condition with <code>SELECT * FROM table WHERE condition;</code>.</div>
+    </div>
+
+    <div class="card" id="delete">
+      <h2>5.5 Activity E: DELETE Practice</h2>
+      <p>Write DELETE statements for single-row, multi-row, and all-row deletion. Delete from child tables first.</p>
+      <div id="deleteContainer"></div>
+      <div class="danger"><b>Delete safety note:</b> For this schema, ARTEXHIBITED is a child of EXHIBITIONLOCDATE and ARTOBJECT, so it is usually deleted before those parent tables.</div>
+    </div>
+
+    <div class="card" id="debug">
+      <h2>5.6 Activity F: Debug the DML</h2>
+      <p>For each problem, explain what is wrong and write the corrected SQL or fix.</p>
+      <div id="debugContainer"></div>
+    </div>
+
+    <div class="card" id="dance">
+      <h2>6. Main Lab Exercise 2: Dancing Competition Assignment</h2>
+      <p>Given the following 3NF relational schema, write a complete DML script using INSERT, UPDATE, and DELETE statements.</p>
+      <div class="schema">DANCER(dancerID, dancerName, dancerAge)
+SONG(songID, songName, songLength)
+PERFORM(perfID, dancerID, songID, totalPoint)
+JUDGE(judgeID, judgeName)
+JUDGING(judgeID, perfID, point)</div>
+      <h3>6.1 Assignment Planning Table</h3>
+      <table>
+        <tr><th>Table</th><th>Attributes</th><th>Primary key</th><th>Foreign key(s)</th><th>Minimum rows to insert</th><th>Notes</th></tr>
+        <tr><td>DANCER</td><td><input data-save="dance_dancer_attr"></td><td><input data-save="dance_dancer_pk"></td><td><input data-save="dance_dancer_fk"></td><td><input data-save="dance_dancer_min"></td><td><input data-save="dance_dancer_note"></td></tr>
+        <tr><td>SONG</td><td><input data-save="dance_song_attr"></td><td><input data-save="dance_song_pk"></td><td><input data-save="dance_song_fk"></td><td><input data-save="dance_song_min"></td><td><input data-save="dance_song_note"></td></tr>
+        <tr><td>PERFORM</td><td><input data-save="dance_perform_attr"></td><td><input data-save="dance_perform_pk"></td><td><input data-save="dance_perform_fk"></td><td><input data-save="dance_perform_min"></td><td><input data-save="dance_perform_note"></td></tr>
+        <tr><td>JUDGE</td><td><input data-save="dance_judge_attr"></td><td><input data-save="dance_judge_pk"></td><td><input data-save="dance_judge_fk"></td><td><input data-save="dance_judge_min"></td><td><input data-save="dance_judge_note"></td></tr>
+        <tr><td>JUDGING</td><td><input data-save="dance_judging_attr"></td><td><input data-save="dance_judging_pk"></td><td><input data-save="dance_judging_fk"></td><td><input data-save="dance_judging_min"></td><td><input data-save="dance_judging_note"></td></tr>
+      </table>
+
+      <div class="exercise big" id="ex-dance-script">
+        <div class="exercise-title"><h3>6.2 Assignment SQL Script Space</h3><span class="badge" id="badge-dance-script">Not checked</span></div>
+        <p><b>Requirements:</b> INSERT at least 3 dancers, 3 songs, 2 judges, 3 performances, and 4 judging records. UPDATE: one single-row, one multiple-row, one all-row update. DELETE: one single-row, one multiple-row, and one all-row delete from a child table.</p>
+        <textarea data-save="dance_script" placeholder="Write your complete dancing competition DML script here..."></textarea>
+        <button class="btn primary" onclick="checkExercise('dance-script')">Check Script</button>
+        <button class="btn warn" onclick="toggleBox('hint-dance-script')">View Hint</button>
+        <button class="btn ok" onclick="toggleBox('sol-dance-script')">View Sample Solution</button>
+        <div class="feedback" id="fb-dance-script"></div>
+        <div class="hint" id="hint-dance-script">Insert parent tables first: DANCER, SONG, JUDGE. Then insert child tables: PERFORM and JUDGING. JUDGING is the safest child table for DELETE examples.</div>
+        <div class="solution" id="sol-dance-script"><pre>-- 1) INSERT parent table rows
+INSERT INTO DANCER (dancerID, dancerName, dancerAge) VALUES ('D01', 'Aminah', 21);
+INSERT INTO DANCER (dancerID, dancerName, dancerAge) VALUES ('D02', 'Rahman', 22);
+INSERT INTO DANCER (dancerID, dancerName, dancerAge) VALUES ('D03', 'Siti', 20);
+
+INSERT INTO SONG (songID, songName, songLength) VALUES ('S01', 'Rhythm One', 210);
+INSERT INTO SONG (songID, songName, songLength) VALUES ('S02', 'Dance Night', 195);
+INSERT INTO SONG (songID, songName, songLength) VALUES ('S03', 'Final Beat', 180);
+
+INSERT INTO JUDGE (judgeID, judgeName) VALUES ('J01', 'Dr Lim');
+INSERT INTO JUDGE (judgeID, judgeName) VALUES ('J02', 'Ms Tan');
+
+-- 2) INSERT child table rows using foreign keys
+INSERT INTO PERFORM (perfID, dancerID, songID, totalPoint) VALUES ('P01', 'D01', 'S01', 85);
+INSERT INTO PERFORM (perfID, dancerID, songID, totalPoint) VALUES ('P02', 'D02', 'S02', 90);
+INSERT INTO PERFORM (perfID, dancerID, songID, totalPoint) VALUES ('P03', 'D03', 'S03', 78);
+
+INSERT INTO JUDGING (judgeID, perfID, point) VALUES ('J01', 'P01', 84);
+INSERT INTO JUDGING (judgeID, perfID, point) VALUES ('J02', 'P01', 86);
+INSERT INTO JUDGING (judgeID, perfID, point) VALUES ('J01', 'P02', 90);
+INSERT INTO JUDGING (judgeID, perfID, point) VALUES ('J02', 'P03', 78);
+
+-- 3) UPDATE examples
+UPDATE DANCER SET dancerAge = 22 WHERE dancerID = 'D01';
+UPDATE PERFORM SET totalPoint = totalPoint + 2 WHERE totalPoint < 85;
+UPDATE JUDGING SET point = point + 1;
+UPDATE SONG SET songName = 'Final Dance Beat', songLength = 185 WHERE songID = 'S03';
+
+-- 4) DELETE examples
+DELETE FROM JUDGING WHERE judgeID = 'J02' AND perfID = 'P03';
+DELETE FROM JUDGING WHERE perfID = 'P01';
+DELETE FROM JUDGING;</pre></div>
+      </div>
+    </div>
+
+    <div class="card" id="submit">
+      <h2>7. Lab Assignment Submission Checklist</h2>
+      <div class="checklist">
+        <label><input type="checkbox" data-save="chk1"> Student name, ID, lab group, and date are filled in.</label>
+        <label><input type="checkbox" data-save="chk2"> Warm-up DML matching activity completed.</label>
+        <label><input type="checkbox" data-save="chk3"> Art exhibition DML planning table completed.</label>
+        <label><input type="checkbox" data-save="chk4"> INSERT statements include NULL data, selected attributes only, and valid foreign-key use.</label>
+        <label><input type="checkbox" data-save="chk5"> UPDATE statements include single row, multiple rows, all rows, and multiple attributes.</label>
+        <label><input type="checkbox" data-save="chk6"> DELETE statements include single row, multiple rows, all rows, and safe dependency order.</label>
+        <label><input type="checkbox" data-save="chk7"> Debugging activity completed.</label>
+        <label><input type="checkbox" data-save="chk8"> Dancing competition assignment SQL completed and submitted.</label>
+      </div>
+      <div class="top-actions no-print">
+        <button class="btn secondary" onclick="exportAnswers()">Export Final Answers</button>
+        <button class="btn ghost" onclick="window.print()">Print / Save as PDF</button>
+      </div>
+    </div>
+
+    <div class="card" id="rubric">
+      <h2>8. Marking Rubric</h2>
+      <table class="rubric">
+        <tr><th>Criteria</th><th>Marks</th><th>Description</th></tr>
+        <tr><td>DML syntax and INSERT accuracy</td><td>25</td><td>Correct INSERT syntax, values, NULL handling, and selected-attribute INSERT.</td></tr>
+        <tr><td>Foreign-key and dependency handling</td><td>20</td><td>Parent/child order is correct and foreign-key references are valid.</td></tr>
+        <tr><td>UPDATE statements</td><td>20</td><td>Correct single-row, multiple-row, all-row, and multiple-attribute updates.</td></tr>
+        <tr><td>DELETE statements</td><td>15</td><td>Correct single-row, multiple-row, all-row deletes and safe dependency order.</td></tr>
+        <tr><td>Dancing competition assignment</td><td>15</td><td>Complete DML script with realistic data and correct parent-child order.</td></tr>
+        <tr><td>Presentation and submission</td><td>5</td><td>Readable script, completed details, and clear working notes.</td></tr>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+const STORAGE_PREFIX = 'lab8_dml_interactive_v2_';
+const checked = new Set(JSON.parse(localStorage.getItem(STORAGE_PREFIX+'checked') || '[]'));
+
+const specs = {
+  'warm1': {textarea:'ta-warm1', all:['insert into','artist','values'], hint:'Use INSERT INTO ARTIST (...) VALUES (...).', solution:"INSERT INTO ARTIST (aID, aName, aCountry) VALUES ('A01','Leonardo da Vinci','Italy');"},
+  'warm2': {textarea:'ta-warm2', all:['insert into','artist','null'], hint:'Use NULL without quotation marks for unknown country.', solution:"INSERT INTO ARTIST (aID, aName, aCountry) VALUES ('A03','Unknown Artist', NULL);"},
+  'warm3': {textarea:'ta-warm3', all:['insert into','artist','aid','aname','values'], not:['acountry'], hint:'List only aID and aName in the column list.', solution:"INSERT INTO ARTIST (aID, aName) VALUES ('A04','Local Artist');"},
+  'warm4': {textarea:'ta-warm4', all:['update','artist','set','acountry','where','aid'], hint:'Use UPDATE + SET + WHERE to update one artist only.', solution:"UPDATE ARTIST SET aCountry='Malaysia' WHERE aID='A04';"},
+  'warm5': {textarea:'ta-warm5', all:['update','artobject','set','aotype','where','portrait'], hint:'Use WHERE aoType = Portrait to affect only selected objects.', solution:"UPDATE ARTOBJECT SET aoType='Painting' WHERE aoType='Portrait';"},
+  'warm6': {textarea:'ta-warm6', all:['update','judging','set','point','point','+','5'], hint:'No WHERE is needed only because the task says all judging points.', solution:"UPDATE JUDGING SET point = point + 5;"},
+  'warm7': {textarea:'ta-warm7', all:['delete from','artexhibited','where','ecode','lcode','aoid'], hint:'Use the full composite key condition.', solution:"DELETE FROM ARTEXHIBITED WHERE eCode='E01' AND lCode='L01' AND aoID='AO01';"},
+  'warm8': {textarea:'ta-warm8', all:['delete from','judging'], hint:'Use DELETE FROM tableName without WHERE only when deleting all rows intentionally.', solution:"DELETE FROM JUDGING;"},
+
+  'insert-location': {textarea:'ta-insert-location', all:['insert into','location','values'], minCount:{'insert into':3}, any:['null'], hint:'Write at least 3 LOCATION insert statements. Include one NULL address.', solution:"INSERT INTO LOCATION (lCode, lName, lAddress) VALUES ('L01', 'Dewan Hussein Onn', 'PICC Putrajaya');\nINSERT INTO LOCATION (lCode, lName, lAddress) VALUES ('L02', 'National Art Gallery', 'Kuala Lumpur');\nINSERT INTO LOCATION (lCode, lName, lAddress) VALUES ('L03', 'UTP Main Hall', NULL);"},
+  'insert-artist': {textarea:'ta-insert-artist', all:['insert into','artist'], minCount:{'insert into':3}, any:['null'], hint:'Include one NULL aCountry and one selected-attribute INSERT that uses only aID and aName.', solution:"INSERT INTO ARTIST (aID, aName, aCountry) VALUES ('A01', 'Leonardo da Vinci', 'Italy');\nINSERT INTO ARTIST (aID, aName, aCountry) VALUES ('A02', 'Pablo Picasso', 'Spain');\nINSERT INTO ARTIST (aID, aName, aCountry) VALUES ('A03', 'Unknown Artist', NULL);\nINSERT INTO ARTIST (aID, aName) VALUES ('A04', 'Local Artist');"},
+  'insert-exhibition': {textarea:'ta-insert-exhibition', all:['insert into','exhibition','values'], minCount:{'insert into':2}, hint:'Write at least 2 EXHIBITION rows.', solution:"INSERT INTO EXHIBITION (eCode, eName) VALUES ('E01', 'Voyage to ancient Egypt');\nINSERT INTO EXHIBITION (eCode, eName) VALUES ('E02', 'Modern European Painting');"},
+  'insert-eld': {textarea:'ta-insert-eld', all:['insert into','exhibitionlocdate','ecode','lcode'], minCount:{'insert into':2}, hint:'Use eCode and lCode values that already exist in EXHIBITION and LOCATION.', solution:"INSERT INTO EXHIBITIONLOCDATE (eCode, lCode, eStartDate, eEndDate) VALUES ('E01', 'L01', '2026-04-01', '2026-04-30');\nINSERT INTO EXHIBITIONLOCDATE (eCode, lCode, eStartDate, eEndDate) VALUES ('E01', 'L02', '2026-05-05', '2026-05-30');\nINSERT INTO EXHIBITIONLOCDATE (eCode, lCode, eStartDate, eEndDate) VALUES ('E02', 'L02', '2026-06-01', '2026-06-20');"},
+  'insert-artobject': {textarea:'ta-insert-artobject', all:['insert into','artobject','aid'], minCount:{'insert into':2}, hint:'ARTOBJECT.aID must exist in ARTIST.', solution:"INSERT INTO ARTOBJECT (aoID, aoName, aoType, aID) VALUES ('AO01', 'Monalisa', 'Portrait', 'A01');\nINSERT INTO ARTOBJECT (aoID, aoName, aoType, aID) VALUES ('AO02', 'Guernica', 'Painting', 'A02');\nINSERT INTO ARTOBJECT (aoID, aoName, aoType, aID) VALUES ('AO03', 'Ancient Vase', 'Sculpture', 'A03');"},
+  'insert-artexhibited': {textarea:'ta-insert-artexhibited', all:['insert into','artexhibited','ecode','lcode','aoid'], minCount:{'insert into':2}, hint:'ARTEXHIBITED references EXHIBITIONLOCDATE(eCode,lCode) and ARTOBJECT(aoID).', solution:"INSERT INTO ARTEXHIBITED (eCode, lCode, aoID, boothNo) VALUES ('E01', 'L01', 'AO01', 3);\nINSERT INTO ARTEXHIBITED (eCode, lCode, aoID, boothNo) VALUES ('E01', 'L01', 'AO03', 5);\nINSERT INTO ARTEXHIBITED (eCode, lCode, aoID, boothNo) VALUES ('E01', 'L02', 'AO01', 2);\nINSERT INTO ARTEXHIBITED (eCode, lCode, aoID, boothNo) VALUES ('E02', 'L02', 'AO02', 1);"},
+
+  'update-one': {textarea:'ta-update-one', all:['update','set','where'], any:['artist','aid'], hint:'A single-row update usually uses the primary key in the WHERE clause.', solution:"UPDATE ARTIST SET aCountry = 'Malaysia' WHERE aID = 'A04';"},
+  'update-many': {textarea:'ta-update-many', all:['update','artobject','set','where'], any:['portrait','painting'], hint:'Use a WHERE condition that can match more than one row.', solution:"UPDATE ARTOBJECT SET aoType = 'Painting' WHERE aoType = 'Portrait';"},
+  'update-all': {textarea:'ta-update-all', all:['update','set'], notRequiredWhere:true, hint:'For all rows, use UPDATE table SET column=value without WHERE only if that is intended.', solution:"UPDATE EXHIBITION SET eName = eName;\n-- If a status column exists: UPDATE EXHIBITION SET status = 'ACTIVE';"},
+  'update-multiattr': {textarea:'ta-update-multiattr', all:['update','exhibitionlocdate','set','estartdate','eenddate','where','ecode','lcode'], hint:'Use SET col1=value, col2=value WHERE composite-key condition.', solution:"UPDATE EXHIBITIONLOCDATE SET eStartDate = '2026-04-02', eEndDate = '2026-05-02' WHERE eCode = 'E01' AND lCode = 'L01';"},
+
+  'delete-one': {textarea:'ta-delete-one', all:['delete from','where'], any:['artexhibited','judging'], hint:'Use a full key condition when deleting one child row.', solution:"DELETE FROM ARTEXHIBITED WHERE eCode = 'E01' AND lCode = 'L01' AND aoID = 'AO03';"},
+  'delete-many': {textarea:'ta-delete-many', all:['delete from','where'], any:['ecode','perfID','artexhibited','judging'], hint:'Use one condition that can match several rows.', solution:"DELETE FROM ARTEXHIBITED WHERE eCode = 'E02';"},
+  'delete-all-child': {textarea:'ta-delete-all-child', all:['delete from'], any:['artexhibited','judging'], notRequiredWhere:true, hint:'Choose a child table and delete all rows intentionally, without WHERE.', solution:"DELETE FROM ARTEXHIBITED;"},
+
+  'debug1': {textarea:'ta-debug1', all:['a99','artist'], any:['foreign','key','exist','parent'], hint:'The aID value A99 does not exist in ARTIST.', solution:"Problem: A99 does not exist in ARTIST, so the foreign key fails.\nFix: First insert ARTIST('A99',...) or use an existing aID."},
+  'debug2': {textarea:'ta-debug2', all:['where','all'], any:['artist','aid'], hint:'Without WHERE, every artist row changes.', solution:"Problem: No WHERE clause; all rows change.\nFix: UPDATE ARTIST SET aCountry='Italy' WHERE aID='A01';"},
+  'debug3': {textarea:'ta-debug3', all:['child','delete'], any:['exhibitionlocdate','artexhibited','foreign'], hint:'A parent row may be referenced by child rows.', solution:"Problem: It may fail because EXHIBITIONLOCDATE / ARTEXHIBITED still reference E01.\nFix: Delete child rows first, then delete from EXHIBITION."},
+  'debug4': {textarea:'ta-debug4', all:['primary','key'], any:['duplicate','exists','new'], hint:'A01 may already exist as a primary-key value.', solution:"Problem: A01 may already exist, causing a duplicate primary-key error.\nFix: Use a new aID or update the existing row instead."},
+
+  'dance-script': {textarea:'dance_script', all:['insert into','dancer','song','judge','perform','judging','update','delete from'], minCount:{'insert into':15,'update':3,'delete from':3}, hint:'Your script should include INSERT, UPDATE, and DELETE. Insert DANCER, SONG, JUDGE before PERFORM and JUDGING.', solution:''}
+};
+
+const warmTasks = [
+  ['warm1','Insert a new artist record into ARTIST.'],
+  ['warm2','Insert an artist but leave aCountry unknown.'],
+  ['warm3','Insert only aID and aName into ARTIST.'],
+  ['warm4','Change the country of one artist only.'],
+  ['warm5','Change the type of all objects currently labelled Portrait.'],
+  ['warm6','Increase all judging points by 5.'],
+  ['warm7','Delete one row from ARTEXHIBITED.'],
+  ['warm8','Delete all rows from a child table before dropping or resetting data.']
+];
+const parentTasks = [
+  ['insert-location','INSERT INTO LOCATION - at least 3 rows'],
+  ['insert-artist','INSERT INTO ARTIST - include one NULL value and one selected-attribute INSERT'],
+  ['insert-exhibition','INSERT INTO EXHIBITION - at least 2 rows']
+];
+const childTasks = [
+  ['insert-eld','INSERT INTO EXHIBITIONLOCDATE - must reference existing eCode and lCode'],
+  ['insert-artobject','INSERT INTO ARTOBJECT - must reference existing aID'],
+  ['insert-artexhibited','INSERT INTO ARTEXHIBITED - must reference existing eCode + lCode and aoID']
+];
+const updateTasks = [
+  ['update-one','Update one attribute for one row, e.g., change one artist country.'],
+  ['update-many','Update one attribute for multiple rows, e.g., change all Portrait objects to Painting.'],
+  ['update-all','Update one attribute for all rows, e.g., set a temporary status/remark value after adding a column.'],
+  ['update-multiattr','Update multiple attributes for one row, e.g., change start date and end date for one exhibition-location row.']
+];
+const deleteTasks = [
+  ['delete-one','Delete a single row using a full key condition.'],
+  ['delete-many','Delete multiple rows using one condition.'],
+  ['delete-all-child','Delete all rows from a child table safely.']
+];
+const debugTasks = [
+  ['debug1',"INSERT INTO ARTOBJECT VALUES ('AO99','New Art','Painting','A99');",'What is wrong? Corrected SQL / Fix'],
+  ['debug2',"UPDATE ARTIST SET aCountry='Italy';",'What is wrong? Corrected SQL / Fix'],
+  ['debug3',"DELETE FROM EXHIBITION WHERE eCode='E01';",'What is wrong? Corrected SQL / Fix'],
+  ['debug4',"INSERT INTO ARTIST (aID, aName, aCountry) VALUES ('A01','Duplicate Artist','Italy');",'What is wrong? Corrected SQL / Fix']
+];
+
+function makeExercise(id,title,placeholder='Write your SQL here...'){
+  const s = specs[id];
+  return `<div class="exercise" id="ex-${id}">
+    <div class="exercise-title"><h3>${title}</h3><span class="badge" id="badge-${id}">Not checked</span></div>
+    <textarea data-save="${s.textarea}" id="${s.textarea}" placeholder="${placeholder}"></textarea>
+    <button class="btn primary" onclick="checkExercise('${id}')">Check</button>
+    <button class="btn warn" onclick="toggleBox('hint-${id}')">View Hint</button>
+    <button class="btn ok" onclick="toggleBox('sol-${id}')">View Solution</button>
+    <div class="feedback" id="fb-${id}"></div>
+    <div class="hint" id="hint-${id}">${s.hint || ''}</div>
+    <div class="solution" id="sol-${id}"><pre>${escapeHtml(s.solution || 'See the sample solution in the answer key section above or ask your tutor to review your script.')}</pre></div>
+  </div>`;
+}
+
+function initGeneratedSections(){
+  document.getElementById('warmupContainer').innerHTML = warmTasks.map(([id,t],i)=>makeExercise(id,`Warm-up ${i+1}: ${t}`,'Type one SQL statement...')).join('');
+  document.getElementById('insertParentContainer').innerHTML = parentTasks.map(([id,t])=>makeExercise(id,t,'Write multiple INSERT statements...')).join('');
+  document.getElementById('insertChildContainer').innerHTML = childTasks.map(([id,t])=>makeExercise(id,t,'Write child-table INSERT statements using valid foreign keys...')).join('');
+  document.getElementById('updateContainer').innerHTML = updateTasks.map(([id,t])=>makeExercise(id,t,'Write one UPDATE statement...')).join('');
+  document.getElementById('deleteContainer').innerHTML = deleteTasks.map(([id,t])=>makeExercise(id,t,'Write one DELETE statement...')).join('');
+  document.getElementById('debugContainer').innerHTML = debugTasks.map(([id,problem,label],i)=>`<div class="exercise" id="ex-${id}">
+    <div class="exercise-title"><h3>Debug ${i+1}</h3><span class="badge" id="badge-${id}">Not checked</span></div>
+    <div class="code">${escapeHtml(problem)}</div>
+    <p><b>${label}</b></p>
+    <textarea data-save="${specs[id].textarea}" id="${specs[id].textarea}" placeholder="Explain the error and give the fix..."></textarea>
+    <button class="btn primary" onclick="checkExercise('${id}')">Check</button>
+    <button class="btn warn" onclick="toggleBox('hint-${id}')">View Hint</button>
+    <button class="btn ok" onclick="toggleBox('sol-${id}')">View Solution</button>
+    <div class="feedback" id="fb-${id}"></div>
+    <div class="hint" id="hint-${id}">${specs[id].hint}</div>
+    <div class="solution" id="sol-${id}"><pre>${escapeHtml(specs[id].solution)}</pre></div>
+  </div>`).join('');
+}
+
+function norm(s){return (s||'').toLowerCase().replace(/[\n\r\t]+/g,' ').replace(/[`";]/g,'').replace(/\s+/g,' ').trim();}
+function countOcc(s, token){ const re = new RegExp(token.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'); const m = s.match(re); return m ? m.length : 0; }
+function escapeHtml(s){return (s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+function checkExercise(id){
+  const spec = specs[id]; if(!spec) return;
+  const el = document.querySelector(`[data-save="${spec.textarea}"]`) || document.getElementById(spec.textarea);
+  const text = el ? el.value : '';
+  const n = norm(text);
+  let required = spec.all || [];
+  let found = 0, total = required.length;
+  let missing = [];
+  required.forEach(tok => { if(n.includes(tok.toLowerCase())) found++; else missing.push(tok); });
+  let extras = [];
+  if(spec.any){ total += 1; if(spec.any.some(tok => n.includes(tok.toLowerCase()))) found++; else extras.push('one of: '+spec.any.join(', ')); }
+  if(spec.minCount){
+    Object.entries(spec.minCount).forEach(([tok,min])=>{ total += 1; const c = countOcc(n,tok.toLowerCase()); if(c >= min) found++; else extras.push(`${tok} appears ${c}/${min} times`); });
+  }
+  if(spec.not){
+    spec.not.forEach(tok => { if(n.includes(tok.toLowerCase())) extras.push(`avoid ${tok} for this selected-attribute task`); });
+  }
+  if(!text.trim()){ setStatus(id,'fail','No answer typed yet. Try writing your SQL first.'); return; }
+  const pct = total ? found/total : 0;
+  let msg = `Matched ${found} of ${total} expected checks.`;
+  if(missing.length) msg += `<br><b>Missing keywords/ideas:</b> ${missing.join(', ')}`;
+  if(extras.length) msg += `<br><b>Check also:</b> ${extras.join('; ')}`;
+  if(pct >= .85 && extras.filter(x=>x.startsWith('avoid')).length===0){ setStatus(id,'done','Good work. '+msg); }
+  else if(pct >= .55){ setStatus(id,'partial','Partly correct. '+msg); }
+  else { setStatus(id,'fail','Needs revision. '+msg); }
+}
+
+function setStatus(id,state,msg){
+  const ex = document.getElementById('ex-'+id); const badge = document.getElementById('badge-'+id); const fb = document.getElementById('fb-'+id);
+  if(ex){ ex.classList.remove('done','partial','fail'); ex.classList.add(state); }
+  if(badge){ badge.className = 'badge ' + (state==='done'?'ok':state==='partial'?'warn':'bad'); badge.textContent = state==='done'?'Good':state==='partial'?'Partial':'Revise'; }
+  if(fb){ fb.classList.add('show'); fb.innerHTML = msg; }
+  if(state==='done') checked.add(id); else checked.delete(id);
+  saveChecked(); updateProgress();
+}
+function saveChecked(){ localStorage.setItem(STORAGE_PREFIX+'checked', JSON.stringify(Array.from(checked))); }
+function toggleBox(id){ const el = document.getElementById(id); if(el) el.classList.toggle('show'); }
+
+function checkFreeText(id, words){
+  const el = document.querySelector(`[data-save="${id.replace(/-/g,'_')}"]`) || document.querySelector(`[data-save="${id}"]`) || document.querySelector('#ex-'+id+' textarea');
+  const n = norm(el ? el.value : '');
+  if(!n){ setStatus(id,'fail','No answer typed yet.'); return; }
+  const found = words.filter(w=>n.includes(w)).length;
+  if(found >= Math.ceil(words.length*.7)) setStatus(id,'done',`Good reflection. You included ${found}/${words.length} key ideas.`);
+  else setStatus(id,'partial',`Add more explanation. Include ideas such as: ${words.join(', ')}.`);
+}
+
+function checkPlan(){
+  const vals = Array.from(document.querySelectorAll('#ex-plan input')).map(x=>norm(x.value)).join(' ');
+  if(!vals.trim()){ setStatus('plan','fail','Fill in the planning table first.'); return; }
+  const checks = ['lcode','aid','ecode','ecode','lcode','aoid','exhibition','location','artist','artexhibited'];
+  const found = checks.filter(c=>vals.includes(c)).length;
+  if(found>=9) setStatus('plan','done',`Good planning. You included ${found}/${checks.length} important key/dependency ideas.`);
+  else if(found>=5) setStatus('plan','partial',`Partly complete. You included ${found}/${checks.length} important ideas. Recheck composite keys and parent tables.`);
+  else setStatus('plan','fail',`Needs more detail. Include primary keys, foreign keys, parent tables, and safe INSERT/DELETE order.`);
+}
+
+function checkAll(){
+  Object.keys(specs).forEach(id => { if(document.getElementById('ex-'+id)) checkExercise(id); });
+  checkPlan();
+  checkFreeText('fk-reflection',['foreign','key','parent','insert','exist']);
+  updateProgress();
+  alert('Checked visible tasks. Review the feedback messages in each section.');
+}
+
+function updateProgress(){
+  const total = document.querySelectorAll('.exercise').length;
+  const done = document.querySelectorAll('.exercise.done').length;
+  const pct = total ? Math.round(done/total*100) : 0;
+  const bar = document.getElementById('progressBar'); const txt = document.getElementById('progressText');
+  if(bar) bar.style.width = pct + '%';
+  if(txt) txt.textContent = `Progress: ${pct}% (${done}/${total} tasks marked good)`;
+}
+
+function saveInputs(){
+  document.querySelectorAll('[data-save]').forEach(el=>{
+    const key = STORAGE_PREFIX + el.getAttribute('data-save');
+    if(el.type === 'checkbox') localStorage.setItem(key, el.checked ? '1':'0');
+    else localStorage.setItem(key, el.value);
+  });
+}
+function restoreInputs(){
+  document.querySelectorAll('[data-save]').forEach(el=>{
+    const key = STORAGE_PREFIX + el.getAttribute('data-save');
+    const val = localStorage.getItem(key);
+    if(val !== null){ if(el.type === 'checkbox') el.checked = val === '1'; else el.value = val; }
+    el.addEventListener('input', saveInputs);
+    el.addEventListener('change', saveInputs);
+  });
+}
+
+function exportAnswers(){
+  saveInputs();
+  const lines = [];
+  lines.push('LAB #8 SQL DML - INTERACTIVE LAB SUBMISSION');
+  lines.push('================================================');
+  const get = name => localStorage.getItem(STORAGE_PREFIX+name) || '';
+  lines.push('Student Name: ' + get('studentName'));
+  lines.push('Student ID: ' + get('studentID'));
+  lines.push('Lab Group: ' + get('labGroup'));
+  lines.push('Date: ' + get('labDate'));
+  lines.push('');
+  document.querySelectorAll('.exercise').forEach((ex,idx)=>{
+    const title = ex.querySelector('h3') ? ex.querySelector('h3').innerText : ('Exercise '+(idx+1));
+    lines.push('\n--- ' + title + ' ---');
+    ex.querySelectorAll('input, textarea').forEach(el=>{
+      const label = el.getAttribute('data-save') || el.id || 'answer';
+      lines.push(label + ':');
+      lines.push(el.value || (el.checked ? 'Checked':'') || '');
+    });
+  });
+  lines.push('\n--- Dancing Competition Planning Table ---');
+  ['dance_dancer_attr','dance_dancer_pk','dance_dancer_fk','dance_dancer_min','dance_dancer_note','dance_song_attr','dance_song_pk','dance_song_fk','dance_song_min','dance_song_note','dance_perform_attr','dance_perform_pk','dance_perform_fk','dance_perform_min','dance_perform_note','dance_judge_attr','dance_judge_pk','dance_judge_fk','dance_judge_min','dance_judge_note','dance_judging_attr','dance_judging_pk','dance_judging_fk','dance_judging_min','dance_judging_note'].forEach(k=>lines.push(k+': '+get(k)));
+  lines.push('\n--- Checklist ---');
+  for(let i=1;i<=8;i++) lines.push(`Checklist ${i}: ${get('chk'+i)==='1'?'Done':'Not marked'}`);
+  const blob = new Blob([lines.join('\n')], {type:'text/plain'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const sid = get('studentID') || 'student';
+  a.href = url; a.download = `Lab8_SQL_DML_${sid}_answers.txt`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+}
+function clearSaved(){
+  if(!confirm('Clear all saved answers for this lab in this browser?')) return;
+  Object.keys(localStorage).forEach(k=>{ if(k.startsWith(STORAGE_PREFIX)) localStorage.removeItem(k); });
+  location.reload();
+}
+
+window.addEventListener('DOMContentLoaded', ()=>{
+  initGeneratedSections();
+  restoreInputs();
+  Array.from(checked).forEach(id=>{
+    const ex=document.getElementById('ex-'+id), badge=document.getElementById('badge-'+id);
+    if(ex) ex.classList.add('done');
+    if(badge){badge.className='badge ok'; badge.textContent='Good';}
+  });
+  updateProgress();
+});
+</script>
+
+<!-- Added for GitHub Pages course portal -->
+<style>
+  .course-portal-actions{position:fixed;left:18px;bottom:18px;z-index:99999;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-family:Arial,Helvetica,sans-serif}
+  .course-portal-actions a{text-decoration:none;background:#0f5b8f;color:#fff;border-radius:999px;padding:9px 13px;font-weight:700;font-size:13px;box-shadow:0 5px 18px rgba(15,23,42,.22)}
+  .course-portal-actions a.secondary{background:#0f766e}
+  @media print{.course-portal-actions{display:none!important}}
+</style>
+<div class="course-portal-actions" aria-label="Course portal actions">
+  <a href="../index.html" title="Back to all labs">All Labs</a>
+  <a class="secondary" href="../submit.html?lab=Lab%208" title="Submit result for Lab 8: SQL Data Manipulation Language">Submit Result</a>
+</div>
+
+</body>
+</html>

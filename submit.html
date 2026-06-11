@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Submit Lab Result</title>
+<style>
+:root {--bg:#f5f7fb;--card:#fff;--ink:#172033;--muted:#64748b;--brand:#123b5d;--brand2:#0e7490;--line:#d8e2ee;--soft:#e7f5fb;--good:#ecfdf5;--warn:#fff7ed;--shadow:0 12px 28px rgba(15,23,42,.10)}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink);line-height:1.55} header{background:linear-gradient(135deg,var(--brand),var(--brand2));color:white;padding:30px 18px} .wrap{max-width:920px;margin:0 auto} main{padding:22px 18px 70px} .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0;box-shadow:var(--shadow)} h1{margin:0 0 6px} h2{color:var(--brand);margin:0 0 12px} .btn{display:inline-block;text-decoration:none;background:var(--brand);color:white;padding:11px 16px;border-radius:999px;font-weight:800;margin:6px 8px 6px 0} .btn.secondary{background:var(--brand2)} .warn{background:var(--warn);border-left:5px solid #f59e0b;padding:14px;border-radius:12px} .good{background:var(--good);border-left:5px solid #22c55e;padding:14px;border-radius:12px} code{background:#eef4f8;padding:2px 5px;border-radius:6px} textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:12px;padding:10px;font-family:Consolas,monospace} label{font-weight:800;display:block;margin:12px 0 6px} select,input{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px} .muted{color:var(--muted)}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Submit Lab Result</h1><p id="labLine">Choose the lab, export your answers, then submit through the class form.</p></div></header>
+<main class="wrap">
+  <section class="card">
+    <h2>Before submitting</h2>
+    <ol>
+      <li>Return to the lab page and complete the activities.</li>
+      <li>Click <strong>Export Answers</strong>, <strong>Generate Submission</strong>, or <strong>Print / Save as PDF</strong>.</li>
+      <li>Open the submission form below.</li>
+      <li>Paste the exported text or upload the PDF/TXT file, depending on your lecturer's instruction.</li>
+    </ol>
+    <p><a class="btn secondary" href="index.html">Back to all labs</a><a class="btn" id="openForm" href="#">Open submission form</a></p>
+    <div id="formWarning" class="warn"></div>
+  </section>
+  <section class="card">
+    <h2>Recommended form fields for lecturer</h2>
+    <p>Create one Google Form or Microsoft Form with these fields:</p>
+    <ol><li>Student email</li><li>Student name</li><li>Student ID</li><li>Lab group / tutorial time</li><li>Lab number</li><li>GitHub Pages lab URL</li><li>Submission text pasted from Export Answers / Generate Submission</li><li>Upload PDF/TXT/screenshot if required</li><li>Reflection: What was difficult?</li><li>Timestamp (automatic)</li></ol>
+    <div class="good"><strong>Teacher tip:</strong> Keep one form for all labs and use the <strong>Lab number</strong> field to filter submissions in the spreadsheet.</div>
+  </section>
+  <section class="card">
+    <h2>Temporary manual submission box</h2>
+    <p class="muted">This box is only for students to organise their text before opening the real form. It does not save to the teacher.</p>
+    <label>Paste exported answer text here</label>
+    <textarea placeholder="Paste text from Export Answers / Generate Submission here, then copy it into the actual form."></textarea>
+  </section>
+</main>
+<script>
+// TEACHER SETUP: replace this with your Google Form, Microsoft Form, or other submission form link.
+const FORM_URL = "PASTE_GOOGLE_FORM_LINK_HERE";
+const params = new URLSearchParams(location.search);
+const lab = params.get('lab') || '';
+if (lab) document.getElementById('labLine').textContent = `Submitting result for ${lab}.`;
+const btn = document.getElementById('openForm');
+const warn = document.getElementById('formWarning');
+if (FORM_URL && !FORM_URL.includes('PASTE_GOOGLE_FORM_LINK_HERE')) {
+  btn.href = FORM_URL;
+  btn.target = '_blank';
+  warn.style.display = 'none';
+} else {
+  btn.onclick = (e) => { e.preventDefault(); alert('The teacher has not inserted the submission form link yet.'); };
+  warn.innerHTML = '<strong>Teacher setup needed:</strong> edit <code>submit.html</code> and replace <code>PASTE_GOOGLE_FORM_LINK_HERE</code> with your real submission form link.';
+}
+</script>
+</body>
+</html>

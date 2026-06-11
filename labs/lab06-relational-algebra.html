@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lab #6 Interactive Tutorial - Relational Algebra</title>
+<style>
+  :root{
+    --bg:#f5f7fb; --card:#ffffff; --ink:#1f2937; --muted:#64748b; --brand:#174a7c;
+    --brand2:#0f766e; --line:#dbe3ef; --soft:#eef6ff; --warn:#fff7ed; --good:#ecfdf5;
+    --bad:#fef2f2; --purple:#f4f0ff; --shadow:0 8px 28px rgba(15,23,42,.08);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial, Helvetica, sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+  header{background:linear-gradient(135deg,#123d67,#0f766e);color:white;padding:26px 18px 22px;position:sticky;top:0;z-index:8;box-shadow:0 3px 12px rgba(0,0,0,.18)}
+  header h1{margin:0;font-size:28px;letter-spacing:.2px}
+  header p{margin:7px 0 0;color:#eaf6ff}
+  .wrap{max-width:1180px;margin:0 auto;padding:18px}
+  nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  nav button{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:8px 12px;cursor:pointer;font-weight:700}
+  nav button:hover, nav button.active{background:#fff;color:#123d67}
+  .grid{display:grid;grid-template-columns:1fr;gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+  .card h2{margin:0 0 10px;color:var(--brand);font-size:24px}
+  .card h3{margin:10px 0 8px;color:#1e3a5f}
+  .pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;background:var(--soft);border:1px solid #cfe5ff;color:#174a7c;padding:5px 10px;font-size:13px;font-weight:700;margin:3px 4px 3px 0}
+  .mini{font-size:13px;color:var(--muted)}
+  .notice{background:#e8f4ff;border-left:5px solid #2675b8;padding:12px 14px;border-radius:10px;margin:12px 0}
+  .warning{background:var(--warn);border-left:5px solid #f97316;padding:12px 14px;border-radius:10px;margin:12px 0}
+  .success{background:var(--good);border-left:5px solid #10b981;padding:12px 14px;border-radius:10px;margin:12px 0}
+  table{border-collapse:collapse;width:100%;margin:10px 0 14px;background:white}
+  th,td{border:1px solid #cbd5e1;padding:7px 8px;text-align:left;vertical-align:top;font-size:14px}
+  th{background:#dcecf8;color:#1e3a5f}
+  .dbtables{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+  .dbbox{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fbfdff;overflow:auto}
+  .dbbox h4{margin:0 0 8px;color:#0f766e}
+  .toolbar{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+  .toolbar button,.btn{border:1px solid #b8c7da;background:#fff;color:#1f2937;border-radius:10px;padding:8px 10px;cursor:pointer;font-weight:700}
+  .toolbar button:hover,.btn:hover{background:#eef6ff;border-color:#6aa6d8}
+  .btn.primary{background:#174a7c;color:white;border-color:#174a7c}
+  .btn.green{background:#0f766e;color:white;border-color:#0f766e}
+  .btn.orange{background:#f97316;color:white;border-color:#f97316}
+  .btn.red{background:#dc2626;color:white;border-color:#dc2626}
+  .btn.small{font-size:12px;padding:6px 8px;border-radius:8px}
+  .student-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+  input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;background:#fff;color:#111827}
+  textarea{min-height:85px;resize:vertical;font-family:Arial, Helvetica, sans-serif}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .exercise{border:1px solid var(--line);border-radius:16px;background:#fff;padding:16px;margin:14px 0;box-shadow:0 3px 14px rgba(15,23,42,.04)}
+  .exercise h3{display:flex;flex-wrap:wrap;gap:9px;align-items:center;justify-content:space-between;margin:0 0 8px}
+  .expr{font-size:18px;background:#f8fafc;border:1px solid #dbe3ef;border-radius:12px;padding:12px;overflow:auto}
+  .feedback{margin-top:10px;border-radius:12px;padding:10px 12px;display:none}
+  .feedback.good{display:block;background:var(--good);border:1px solid #bbf7d0;color:#065f46}
+  .feedback.bad{display:block;background:var(--bad);border:1px solid #fecaca;color:#991b1b}
+  .feedback.info{display:block;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a}
+  details{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fbfdff;margin:10px 0}
+  details summary{cursor:pointer;font-weight:800;color:#174a7c}
+  .hiddenBox{display:none;border:1px dashed #7aa7c7;background:#f6fbff;border-radius:12px;padding:11px;margin-top:10px}
+  .scorebar{height:12px;background:#dbe3ef;border-radius:999px;overflow:hidden;margin:8px 0}
+  .scorebar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#0f766e,#22c55e);transition:width .35s}
+  .stepper{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}
+  .step{border:1px solid #d8e5f2;background:#fbfdff;border-radius:12px;padding:12px;cursor:pointer}
+  .step strong{display:block;color:#174a7c;margin-bottom:5px}
+  .step:hover,.step.active{background:#eaf6ff;border-color:#5aa1d6}
+  .opgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+  .opcard{border:1px solid #dbe3ef;border-radius:14px;background:#fff;padding:13px;min-height:135px}
+  .opcard .symbol{font-size:30px;font-weight:900;color:#0f766e;float:right}
+  .opcard h4{margin:0 0 7px;color:#174a7c}
+  .match-row{display:grid;grid-template-columns:60px 1fr 260px;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px;margin:8px 0}
+  .result-table{overflow:auto;max-height:420px;border-radius:12px;border:1px solid var(--line);margin-top:10px}
+  .print-only{display:none}
+  .section{display:none}
+  .section.active{display:block}
+  .kbd{font-family:Consolas,monospace;background:#f1f5f9;border:1px solid #cbd5e1;border-bottom-width:2px;border-radius:6px;padding:1px 5px}
+  .schema-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px}
+  .schema{background:#fff;border:1px solid #dbe3ef;border-radius:12px;padding:12px;font-family:Consolas,monospace}
+  .pk{text-decoration:underline;font-weight:700}.fk{font-style:italic;color:#7c3aed}
+  footer{padding:30px 18px;text-align:center;color:#64748b}
+  @media(max-width:760px){.two,.three{grid-template-columns:1fr}.match-row{grid-template-columns:1fr}.expr{font-size:16px}header{position:static}}
+  @media print{
+    header,nav,.toolbar,.btn,.no-print,.feedback,details summary::marker{display:none!important}
+    body{background:white}.wrap{max-width:100%;padding:0}.section{display:block}.card,.exercise{box-shadow:none;border:1px solid #bbb;break-inside:avoid}
+    textarea,input,select{border:1px solid #777}.hiddenBox{display:block!important}.print-only{display:block}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap" style="padding:0 18px">
+    <h1>LAB #6 Interactive Tutorial: Query Modeling Using Relational Algebra</h1>
+    <p>TEB1143 Database Systems &nbsp; | &nbsp; Learn by doing: read → try → check → improve → export</p>
+    <nav id="nav">
+      <button data-sec="start" class="active">Start</button>
+      <button data-sec="notes">Operator Notes</button>
+      <button data-sec="method">Guided Method</button>
+      <button data-sec="warmup">Warm-Up</button>
+      <button data-sec="database">Property Database</button>
+      <button data-sec="exercise1">Exercise 1</button>
+      <button data-sec="exercise2">Exercise 2</button>
+      <button data-sec="submit">Submit</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="start" class="section active">
+    <div class="card">
+      <h2>Student Information</h2>
+      <p class="mini">Fill this first. Your details and answers are saved automatically in this browser.</p>
+      <div class="student-grid">
+        <label>Student Name<input id="studentName" placeholder="e.g., Aisyah Rahman"></label>
+        <label>Student ID<input id="studentId" placeholder="e.g., 23001234"></label>
+        <label>Lab Group<input id="labGroup" placeholder="e.g., 2–4 PM / 4–6 PM"></label>
+        <label>Date<input id="labDate" placeholder="e.g., 9/6/2026"></label>
+        <label>Tutor/Lecturer<input id="tutor" placeholder="e.g., Md Shokor A Rahaman"></label>
+        <label>Submission Status<input id="status" placeholder="Draft / Submitted"></label>
+      </div>
+      <div class="notice">
+        <strong>Learning outcomes.</strong> By the end of the lab, you should be able to identify relational algebra operators, apply projection, selection, union, difference, intersection, join, and outer joins, evaluate nested expressions step by step, and write expressions from plain-English query requirements.
+      </div>
+      <h3>Your progress</h3>
+      <div class="scorebar"><span id="progressFill"></span></div>
+      <p id="progressText" class="mini">0 completed.</p>
+      <div class="toolbar">
+        <button class="btn primary" onclick="go('notes')">Start learning</button>
+        <button class="btn" onclick="exportAnswers()">Export Answers</button>
+        <button class="btn" onclick="window.print()">Print / Save as PDF</button>
+        <button class="btn red" onclick="clearSaved()">Clear Saved Answers</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>How to Use This Interactive Lab</h2>
+      <ol>
+        <li>Read the operator notes and use the symbol toolbar when writing expressions.</li>
+        <li>Complete the warm-up by choosing the correct operator/expression.</li>
+        <li>Study the Property Database tables.</li>
+        <li>For Exercise 1, produce the output table/relation for each relational algebra query.</li>
+        <li>For Exercise 2, write relational algebra expressions for the art exhibition database.</li>
+        <li>Use <strong>Check</strong> for feedback, <strong>Hint</strong> when stuck, and <strong>Solution</strong> for self-study after trying.</li>
+        <li>Export or print your answers and submit them during the lab.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="notes" class="section">
+    <div class="card">
+      <h2>Short Notes: Relational Algebra Operators</h2>
+      <p>The table below expands the short notes from the lecture sheet. Click each card in class discussion and ask students to say: <em>what it keeps, what it removes, and what the output relation looks like.</em></p>
+      <div class="opgrid" id="operatorCards"></div>
+      <div class="warning"><strong>Important rule:</strong> Nested relational algebra expressions are evaluated from the inside to the outside. Selection <span class="kbd">σ</span> filters rows. Projection <span class="kbd">π</span> keeps selected columns only and removes duplicates under set semantics.</div>
+      <div class="toolbar">
+        <button class="btn primary" onclick="go('method')">Next: Guided Method</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="method" class="section">
+    <div class="card">
+      <h2>Guided Method for Solving a Relational Algebra Query</h2>
+      <p>Use these six steps for every question. Click each step to see a practical tip.</p>
+      <div class="stepper" id="stepper"></div>
+      <div id="stepTip" class="notice">Click a step above.</div>
+      <h3>Mini Practice: Read Inside → Outside</h3>
+      <div class="expr">π fName ( σ position = 'Manager' ∨ salary &gt; 24000 ( Staff ) )</div>
+      <div class="two">
+        <label>1. Innermost relation<textarea id="mini_relation" placeholder="Which relation/table do we start with?"></textarea></label>
+        <label>2. Row condition<textarea id="mini_condition" placeholder="Which rows are kept by σ?"></textarea></label>
+        <label>3. Final projection<textarea id="mini_projection" placeholder="Which column is kept by π?"></textarea></label>
+        <label>4. Final output<textarea id="mini_output" placeholder="Write the final result."></textarea></label>
+      </div>
+      <div class="toolbar">
+        <button class="btn green" onclick="checkMini()">Check Mini Practice</button>
+        <button class="btn" onclick="toggleBox('miniHint')">View Hint</button>
+        <button class="btn" onclick="toggleBox('miniSolution')">View Solution</button>
+      </div>
+      <div id="miniFeedback" class="feedback"></div>
+      <div id="miniHint" class="hiddenBox">Start with <strong>Staff</strong>, apply the selection condition, then project only <strong>fName</strong>.</div>
+      <div id="miniSolution" class="hiddenBox">Rows satisfying <em>position = Manager OR salary &gt; 24000</em> are John and Susan. The final projection keeps only <strong>fName</strong>, so the output is John, Susan.</div>
+      <div class="toolbar"><button class="btn primary" onclick="go('warmup')">Next: Warm-Up Activity</button></div>
+    </div>
+  </section>
+
+  <section id="warmup" class="section">
+    <div class="card">
+      <h2>Warm-Up Activity: Match the Operator to the Task</h2>
+      <p>Choose the most suitable relational algebra operator/expression for each task.</p>
+      <div id="warmupRows"></div>
+      <div class="toolbar">
+        <button class="btn green" onclick="checkWarmup()">Check Warm-Up</button>
+        <button class="btn" onclick="showWarmupAnswers()">View Answers</button>
+      </div>
+      <div id="warmupFeedback" class="feedback"></div>
+      <div class="toolbar"><button class="btn primary" onclick="go('database')">Next: Study Property Database</button></div>
+    </div>
+  </section>
+
+  <section id="database" class="section">
+    <div class="card">
+      <h2>Main Lab Exercise 1: Property Database</h2>
+      <p>Use the database below to write the output produced by each relational algebra query. The final answer must be written as a small relation/table with column headings and rows.</p>
+      <div class="notice"><strong>Tip:</strong> Before answering Exercise 1, open the relevant relation, count the rows, then decide whether the operation keeps rows, columns, or both.</div>
+      <div id="dbTables" class="dbtables"></div>
+      <details>
+        <summary>Quick data-reading questions before Exercise 1</summary>
+        <div class="two">
+          <label>How many Branch rows are there?<textarea id="pre_q1"></textarea></label>
+          <label>Which Staff rows have position Manager?<textarea id="pre_q2"></textarea></label>
+          <label>Which PropertyForRent row has no staffNo?<textarea id="pre_q3"></textarea></label>
+          <label>Which branches are located in London?<textarea id="pre_q4"></textarea></label>
+        </div>
+        <div class="toolbar"><button class="btn green" onclick="checkPreQuestions()">Check Data Reading</button></div>
+        <div id="preFeedback" class="feedback"></div>
+      </details>
+      <div class="toolbar"><button class="btn primary" onclick="go('exercise1')">Next: Exercise 1</button></div>
+    </div>
+  </section>
+
+  <section id="exercise1" class="section">
+    <div class="card">
+      <h2>Exercise 1: Write the Output Produced by Each Query</h2>
+      <p>For every query, show at least one line of working: relation(s), condition(s), selected columns, and final output. Use the answer boxes and check your work.</p>
+      <div class="toolbar no-print">
+        <button onclick="insertSymbol('π')">π</button><button onclick="insertSymbol('σ')">σ</button><button onclick="insertSymbol('⋈')">⋈</button><button onclick="insertSymbol('⟕')">⟕</button><button onclick="insertSymbol('⟖')">⟖</button><button onclick="insertSymbol('∪')">∪</button><button onclick="insertSymbol('∩')">∩</button><button onclick="insertSymbol('∧')">∧</button><button onclick="insertSymbol('∨')">∨</button><button onclick="insertSymbol('−')">−</button>
+      </div>
+      <div id="exercise1List"></div>
+      <div class="toolbar"><button class="btn primary" onclick="go('exercise2')">Next: Exercise 2</button></div>
+    </div>
+  </section>
+
+  <section id="exercise2" class="section">
+    <div class="card">
+      <h2>Main Lab Exercise 2: Art Exhibition Schema</h2>
+      <p>Write the relational algebra expression for each English query. Underlined attributes are primary/composite keys. Italicized purple attributes are foreign keys.</p>
+      <div class="schema-grid">
+        <div class="schema">LOCATION(<span class="pk">lCode</span>, lName, lAddress)</div>
+        <div class="schema">ARTIST(<span class="pk">aID</span>, aName, aCountry)</div>
+        <div class="schema">EXHIBITION(<span class="pk">eCode</span>, eName)</div>
+        <div class="schema">EXHIBITIONLOCDATE(<span class="pk fk">eCode</span>, <span class="pk fk">lCode</span>, eStartDate, eEndDate)</div>
+        <div class="schema">ARTOBJECT(<span class="pk">aoID</span>, aoName, aoType, <span class="fk">aID</span>)</div>
+        <div class="schema">ARTEXHIBITED(<span class="pk fk">eCode</span>, <span class="pk fk">lCode</span>, <span class="pk fk">aoID</span>, boothNo)</div>
+      </div>
+      <div class="notice"><strong>Expression writing strategy:</strong> identify the final columns first, identify the relation(s), add selection conditions, then add joins needed to connect the relations.</div>
+      <div class="toolbar no-print">
+        <button onclick="insertSymbol('π')">π</button><button onclick="insertSymbol('σ')">σ</button><button onclick="insertSymbol('⋈')">⋈</button><button onclick="insertSymbol('∧')">∧</button><button onclick="insertSymbol('∨')">∨</button><button onclick="insertSymbol('=')">=</button><button onclick="insertSymbol('(')">(</button><button onclick="insertSymbol(')')">)</button>
+      </div>
+      <div id="exercise2List"></div>
+      <div class="toolbar"><button class="btn primary" onclick="go('submit')">Next: Submission</button></div>
+    </div>
+  </section>
+
+  <section id="submit" class="section">
+    <div class="card">
+      <h2>Lab Assignment Submission</h2>
+      <p>Submit one completed copy of this lab during the lab session. Your submission should be neat and must show both final answers and working notes.</p>
+      <ul>
+        <li><strong>Part A:</strong> Warm-up operator matching activity.</li>
+        <li><strong>Part B:</strong> Output tables for all Property Database queries in Exercise 1.</li>
+        <li><strong>Part C:</strong> Relational algebra expressions for all Art Exhibition queries in Exercise 2.</li>
+        <li><strong>Part D:</strong> Student name, student ID, lab group, and date.</li>
+      </ul>
+      <h3>Marking Rubric</h3>
+      <table>
+        <thead><tr><th>Criteria</th><th>Marks</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>Understanding of operators</td><td>20</td><td>Correct selection of π, σ, ∪, −, ∩, ⋈, ⟕, and ⟖.</td></tr>
+          <tr><td>Exercise 1 output accuracy</td><td>35</td><td>Correct relation columns, rows, duplicate handling, and join results.</td></tr>
+          <tr><td>Exercise 2 expression accuracy</td><td>35</td><td>Correct relations, selections, projections, and joins.</td></tr>
+          <tr><td>Working and presentation</td><td>10</td><td>Clear step-by-step working, neat layout, and complete submission details.</td></tr>
+        </tbody>
+      </table>
+      <div class="success"><strong>Before submitting:</strong> review any red feedback, add working notes, and export or print your completed answers.</div>
+      <div class="toolbar">
+        <button class="btn green" onclick="exportAnswers()">Export Answers as TXT</button>
+        <button class="btn primary" onclick="window.print()">Print / Save as PDF</button>
+        <button class="btn red" onclick="clearSaved()">Clear Saved Answers</button>
+      </div>
+      <p class="mini">Progress is stored only in this browser using local storage.</p>
+    </div>
+  </section>
+</main>
+<footer>TEB1143 Database Systems - Lab #6 Relational Algebra Interactive Tutorial</footer>
+
+<script>
+const DATA = {
+  operators: [
+    {name:'Projection', symbol:'π', purpose:'Select columns only. It answers: which attributes should appear in the final result?', example:'π fName, telNo (Client)', tip:'Projection removes duplicate rows if the projected values are identical.'},
+    {name:'Selection', symbol:'σ', purpose:'Select rows that satisfy a condition. It answers: which records should remain?', example:"σ position = 'Manager' (Staff)", tip:'Selection does not remove columns; it keeps the same columns as the input relation.'},
+    {name:'Union', symbol:'∪', purpose:'Combine rows from compatible relations.', example:'π propertyNo(Viewing) ∪ π propertyNo(PropertyForRent)', tip:'Both sides must have the same kind of columns.'},
+    {name:'Difference', symbol:'−', purpose:'Return rows in the first relation but not in the second.', example:'π propertyNo(PropertyForRent) − π propertyNo(Viewing)', tip:'Order matters: A − B is not the same as B − A.'},
+    {name:'Intersection', symbol:'∩', purpose:'Return rows common to both compatible relations.', example:"π city(σ type='House'(P)) ∩ π city(σ type='Flat'(P))", tip:'Useful for “appears in both” style questions.'},
+    {name:'Cross Product', symbol:'×', purpose:'Combine every row of one relation with every row of another.', example:'Branch × Staff', tip:'Usually followed by selection to create a join condition.'},
+    {name:'Join', symbol:'⋈', purpose:'Combine rows side by side using a matching attribute or condition.', example:'Branch ⋈ branchNo Staff', tip:'Natural joins often match primary key and foreign key attributes.'},
+    {name:'Left Outer Join', symbol:'⟕', purpose:'Keep all rows from the left relation, even if no match exists.', example:'Staff ⟕ staffNo PropertyForRent', tip:'Unmatched rows from the left side show NULL values for the right-side columns.'},
+    {name:'Right Outer Join', symbol:'⟖', purpose:'Keep all rows from the right relation, even if no match exists.', example:'PropertyForRent ⟖ staffNo Staff', tip:'Unmatched rows from the right side show NULL values for the left-side columns.'}
+  ],
+  steps: [
+    ['Step 1','Identify the relation/table used in the expression.','Example: π branchNo(Branch) starts from Branch.'],
+    ['Step 2','Apply the innermost operation first.','Anything inside parentheses is solved before the outside projection.'],
+    ['Step 3','If there is σ, keep only rows satisfying the condition.','Example: position = Manager keeps only Manager staff.'],
+    ['Step 4','If there is π, keep requested columns and remove duplicates.','Example: branchNo projection returns unique branch numbers.'],
+    ['Step 5','If there is a join, match rows using the join attribute/condition.','Example: Branch ⋈ branchNo Staff matches equal branchNo values.'],
+    ['Step 6','Write the final output as a relation/table.','Always include column headings and final rows.']
+  ],
+  warmup: [
+    {task:'Show only fName and telNo from Client', ans:'projection', solution:'Projection: π fName, telNo (Client)'},
+    {task:'Show only Staff records where position is Manager', ans:'selection', solution:"Selection: σ position = 'Manager' (Staff)"},
+    {task:'Find property numbers that appear in both query results', ans:'intersection', solution:'Intersection: R1 ∩ R2'},
+    {task:'Combine Branch and Staff using branchNo', ans:'join', solution:'Join: Branch ⋈ branchNo Staff'},
+    {task:'Show rows in PropertyForRent that are not in Viewing', ans:'difference', solution:'Difference: π propertyNo(PropertyForRent) − π propertyNo(Viewing)'}
+  ],
+  tables: {
+    Branch: {cols:['branchNo','street','city','postcode'], rows:[['B005','22 Deer Rd','London','SW1 4EH'],['B007','16 Argyll St','Aberdeen','AB2 3SU'],['B003','163 Main St','Glasgow','G11 9QX'],['B004','32 Manse Rd','Bristol','BS99 1NZ'],['B002','56 Clover Dr','London','NW10 6EU']]},
+    Client: {cols:['clientNo','fName','lName','telNo','prefType','maxRent'], rows:[['CR76','John','Kay','0207-774-5632','Flat','425'],['CR56','Aline','Stewart','0141-848-1825','Flat','350'],['CR74','Mike','Ritchie','01475-392178','House','750'],['CR62','Mary','Tregear','01224-196720','Flat','600']]},
+    Viewing: {cols:['clientNo','propertyNo','viewDate','comment'], rows:[['CR56','PA14','24-May-04','too small'],['CR76','PG4','20-Apr-04','too remote'],['CR56','PG4','26-May-04',''],['CR62','PA14','14-May-04','no dining room'],['CR56','PG36','28-Apr-04','']]},
+    Staff: {cols:['staffNo','fName','lName','position','sex','DOB','salary','branchNo'], rows:[['SL21','John','White','Manager','M','1-Oct-45','30000','B005'],['SG37','Ann','Beech','Assistant','F','10-Nov-60','12000','B003'],['SG14','David','Ford','Supervisor','M','24-Mar-58','18000','B003'],['SA9','Mary','Howe','Assistant','F','19-Feb-70','9000','B007'],['SG5','Susan','Brand','Manager','F','3-Jun-40','24000','B003'],['SL41','Julie','Lee','Assistant','F','13-Jun-65','9000','B005']]},
+    PropertyForRent: {cols:['propertyNo','street','city','postcode','type','rooms','rent','ownerNo','staffNo','branchNo'], rows:[['PA14','16 Holhead','Aberdeen','AB7 5SU','House','6','650','CO46','SA9','B007'],['PL94','6 Argyll St','London','NW2','Flat','4','400','CO87','SL41','B005'],['PG4','6 Lawrence St','Glasgow','G11 9QX','Flat','3','350','CO40','','B003'],['PG36','2 Manor Rd','Glasgow','G32 4QX','Flat','3','375','CO93','SG37','B003'],['PG21','18 Dale Rd','Glasgow','G12','House','5','600','CO87','SG37','B003'],['PG16','5 Novar Dr','Glasgow','G12 9AX','Flat','4','450','CO93','SG14','B003']]}
+  },
+  ex1: [
+    {id:'a', expr:'π branchNo (Branch)', hint:'Projection keeps only the branchNo column. Remove duplicate branchNo values if any.', solution:'branchNo: B005, B007, B003, B004, B002', tokens:['B005','B007','B003','B004','B002']},
+    {id:'b', expr:'π fName, telNo (Client)', hint:'Use Client only. Keep fName and telNo columns for every client.', solution:'fName, telNo: (John, 0207-774-5632), (Aline, 0141-848-1825), (Mike, 01475-392178), (Mary, 01224-196720)', tokens:['John','0207-774-5632','Aline','0141-848-1825','Mike','01475-392178','Mary','01224-196720']},
+    {id:'c', expr:"σ position = 'Manager' (Staff)", hint:'Selection keeps full Staff rows where position is Manager.', solution:'Staff rows: SL21 John White Manager M 1-Oct-45 30000 B005; SG5 Susan Brand Manager F 3-Jun-40 24000 B003', tokens:['SL21','John','Manager','30000','B005','SG5','Susan','24000','B003']},
+    {id:'d', expr:"σ position = 'Manager' ∧ salary = 24000 (Staff)", hint:'Both conditions must be true at the same time.', solution:'Staff row: SG5 Susan Brand Manager F 3-Jun-40 24000 B003', tokens:['SG5','Susan','Manager','24000','B003']},
+    {id:'e', expr:"π fName (σ position = 'Manager' ∨ salary > 24000 (Staff))", hint:'First select staff who are Managers OR have salary above 24000, then keep only fName.', solution:'fName: John, Susan', tokens:['John','Susan']},
+    {id:'f', expr:'π propertyNo (Viewing) ∪ π propertyNo (PropertyForRent)', hint:'Collect propertyNo values from both relations and remove duplicates.', solution:'propertyNo: PA14, PG4, PG36, PL94, PG21, PG16', tokens:['PA14','PG4','PG36','PL94','PG21','PG16']},
+    {id:'g', expr:'π propertyNo (PropertyForRent) − π propertyNo (Viewing)', hint:'Start with all property numbers in PropertyForRent, then remove those already appearing in Viewing.', solution:'propertyNo: PL94, PG21, PG16', tokens:['PL94','PG21','PG16'], banned:['PA14','PG4','PG36']},
+    {id:'h', expr:"π city (σ type = 'House' (PropertyForRent)) ∩ π city (σ type = 'Flat' (PropertyForRent))", hint:'Find cities having House properties and cities having Flat properties. Keep only cities in both lists.', solution:'city: Glasgow', tokens:['Glasgow']},
+    {id:'i', expr:'π fName, branchNo, city (Branch ⋈ branchNo Staff)', hint:'Join Branch and Staff using branchNo, then project fName, branchNo, city.', solution:'fName, branchNo, city: (John, B005, London), (Ann, B003, Glasgow), (David, B003, Glasgow), (Mary, B007, Aberdeen), (Susan, B003, Glasgow), (Julie, B005, London)', tokens:['John','B005','London','Ann','B003','Glasgow','David','Mary','B007','Aberdeen','Susan','Julie']},
+    {id:'j', expr:"π fName (σ position = 'Manager' ∧ city = 'London' (Branch ⋈ branchNo Staff))", hint:'First join Branch and Staff. Then keep rows where staff is Manager and branch city is London. Finally project fName.', solution:'fName: John', tokens:['John'], banned:['Susan']},
+    {id:'k', expr:'Staff ⟕ staffNo PropertyForRent', hint:'Left outer join: all Staff rows must stay. Add matching properties where staffNo matches. Staff with no property shows NULL property fields.', solution:'Matches: SA9-PA14; SG37-PG36; SG37-PG21; SG14-PG16; SL41-PL94. Staff with no matching property: SL21 and SG5 with NULL property fields.', tokens:['SA9','PA14','SG37','PG36','PG21','SG14','PG16','SL41','PL94','SL21','SG5','NULL']},
+    {id:'l', expr:'PropertyForRent ⟖ staffNo Staff', hint:'Right outer join: all Staff rows must stay because Staff is on the right side. Property PG4 has no matching staffNo and is not retained.', solution:'Same staff coverage as 1(k): SA9-PA14; SG37-PG36; SG37-PG21; SG14-PG16; SL41-PL94; SL21 and SG5 with NULL property fields. PG4 is not retained.', tokens:['SA9','PA14','SG37','PG36','PG21','SG14','PG16','SL41','PL94','SL21','SG5','NULL','PG4']},
+    {id:'m', expr:"R1 = π branchNo (σ city = 'London' (Branch)); R2 = π staffNo, fName, branchNo (Staff); R3 = π type, rooms, rent, staffNo (PropertyForRent); R4 = π staffNo, fName (R1 ⋈ branchNo R2); R4 ⋈ staffNo R3", hint:'London branches are B005 and B002. Find staff in those branches, then join them to property data by staffNo.', solution:'R1 = {B005, B002}; R4 = {(SL21, John), (SL41, Julie)}; Final result: (SL41, Julie, Flat, 4, 400).', tokens:['B005','B002','SL21','John','SL41','Julie','Flat','4','400']}
+  ],
+  ex2: [
+    {id:'1', task:'The name of artists and their countries.', hint:'Only one relation is needed: ARTIST.', solution:'π aName, aCountry (ARTIST)', tokens:['π','aName','aCountry','ARTIST']},
+    {id:'2', task:'The exhibition code and location code of all exhibitions along with their duration.', hint:'Duration is represented by eStartDate and eEndDate in EXHIBITIONLOCDATE.', solution:'π eCode, lCode, eStartDate, eEndDate (EXHIBITIONLOCDATE)', tokens:['π','eCode','lCode','eStartDate','eEndDate','EXHIBITIONLOCDATE']},
+    {id:'3', task:'The name of all Italian artists.', hint:'Select Italian artists from ARTIST, then project aName.', solution:"π aName (σ aCountry = 'Italy' (ARTIST))", tokens:['π','aName','σ','aCountry','Italy','ARTIST']},
+    {id:'4', task:'The exhibition code of all exhibitions which started in the month of April this year.', hint:'Use EXHIBITIONLOCDATE. Select rows where eStartDate is in April of the current year, then project eCode.', solution:"π eCode (σ month(eStartDate) = 'April' ∧ year(eStartDate) = current_year (EXHIBITIONLOCDATE))", tokens:['π','eCode','σ','eStartDate','April','EXHIBITIONLOCDATE']},
+    {id:'5', task:'The exhibition name and location code of all exhibitions.', hint:'eName is in EXHIBITION; lCode is in EXHIBITIONLOCDATE. Join on eCode.', solution:'π eName, lCode (EXHIBITION ⋈ eCode EXHIBITIONLOCDATE)', tokens:['π','eName','lCode','EXHIBITION','⋈','eCode','EXHIBITIONLOCDATE']},
+    {id:'6', task:'The location name and address of all “Voyage to ancient Egypt” exhibitions.', hint:'Need EXHIBITION for eName, EXHIBITIONLOCDATE for locations, and LOCATION for lName/lAddress.', solution:"π lName, lAddress (σ eName = 'Voyage to ancient Egypt' (EXHIBITION ⋈ eCode EXHIBITIONLOCDATE ⋈ lCode LOCATION))", tokens:['π','lName','lAddress','σ','eName','Voyage','EXHIBITION','EXHIBITIONLOCDATE','LOCATION','⋈']},
+    {id:'7', task:'The name of all art objects exhibited at “Voyage to ancient Egypt” exhibition along with their booth number.', hint:'Need EXHIBITION to filter exhibition name, ARTEXHIBITED for boothNo, and ARTOBJECT for aoName.', solution:"π aoName, boothNo (σ eName = 'Voyage to ancient Egypt' (EXHIBITION ⋈ eCode ARTEXHIBITED ⋈ aoID ARTOBJECT))", tokens:['π','aoName','boothNo','σ','eName','Voyage','EXHIBITION','ARTEXHIBITED','ARTOBJECT','⋈']},
+    {id:'8', task:'The name of the artists who created the art objects which were exhibited at booth no. 3, Dewan Hussein Onn.', hint:'Need LOCATION to select Dewan Hussein Onn, ARTEXHIBITED for boothNo, ARTOBJECT to connect art objects, and ARTIST for aName.', solution:"π aName (σ boothNo = 3 ∧ lName = 'Dewan Hussein Onn' (LOCATION ⋈ lCode ARTEXHIBITED ⋈ aoID ARTOBJECT ⋈ aID ARTIST))", tokens:['π','aName','σ','boothNo','3','lName','Dewan','LOCATION','ARTEXHIBITED','ARTOBJECT','ARTIST','⋈']},
+    {id:'9', task:'The location addresses where a painting named Monalisa was exhibited.', hint:'Need ARTOBJECT for aoName and aoType, ARTEXHIBITED to connect exhibitions/locations, and LOCATION for lAddress.', solution:"π lAddress (σ aoName = 'Monalisa' ∧ aoType = 'painting' (ARTOBJECT ⋈ aoID ARTEXHIBITED ⋈ lCode LOCATION))", tokens:['π','lAddress','σ','aoName','Monalisa','aoType','painting','ARTOBJECT','ARTEXHIBITED','LOCATION','⋈']}
+  ]
+};
+
+const STORAGE_PREFIX = 'lab6_detailed_';
+const completed = new Set(JSON.parse(localStorage.getItem(STORAGE_PREFIX+'completed') || '[]'));
+function saveCompleted(){ localStorage.setItem(STORAGE_PREFIX+'completed', JSON.stringify([...completed])); updateProgress(); }
+function normalize(s){return (s||'').toString().toLowerCase().replace(/[’‘]/g,"'").replace(/[−]/g,'-').replace(/\s+/g,' ').trim();}
+function containsAll(text,tokens){ const n=normalize(text); return tokens.every(t=> n.includes(normalize(t))); }
+function containsNone(text,tokens){ const n=normalize(text); return (tokens||[]).every(t=> !n.includes(normalize(t))); }
+function escapeHtml(s){return String(s).replace(/[&<>"]/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));}
+function tableHTML(cols, rows){ return `<table><thead><tr>${cols.map(c=>`<th>${escapeHtml(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(v=>`<td>${escapeHtml(v||'NULL')}</td>`).join('')}</tr>`).join('')}</tbody></table>`; }
+function go(sec){ document.querySelectorAll('.section').forEach(s=>s.classList.remove('active')); document.getElementById(sec).classList.add('active'); document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active', b.dataset.sec===sec)); window.scrollTo({top:0,behavior:'smooth'}); }
+function toggleBox(id){ const el=document.getElementById(id); el.style.display = el.style.display==='block'?'none':'block'; }
+function setFeedback(id, type, html){ const el=document.getElementById(id); el.className = 'feedback '+type; el.innerHTML = html; }
+function insertSymbol(sym){ const el=document.activeElement; if(el && (el.tagName==='TEXTAREA' || el.tagName==='INPUT')){ const start=el.selectionStart||0, end=el.selectionEnd||0; el.value=el.value.slice(0,start)+sym+el.value.slice(end); el.focus(); el.selectionStart=el.selectionEnd=start+sym.length; autosaveElement(el); } }
+
+function init(){
+  renderOperators(); renderSteps(); renderWarmup(); renderDB(); renderExercise1(); renderExercise2(); restoreInputs(); wireAutosave(); updateProgress();
+  document.querySelectorAll('nav button').forEach(btn=>btn.addEventListener('click',()=>go(btn.dataset.sec)));
+}
+function renderOperators(){
+  document.getElementById('operatorCards').innerHTML = DATA.operators.map(o=>`<div class="opcard"><div class="symbol">${o.symbol}</div><h4>${o.name}</h4><p>${o.purpose}</p><p><strong>Example:</strong><br><span class="kbd">${escapeHtml(o.example)}</span></p><p class="mini"><strong>Tip:</strong> ${o.tip}</p></div>`).join('');
+}
+function renderSteps(){
+  const stepper=document.getElementById('stepper');
+  stepper.innerHTML = DATA.steps.map((s,i)=>`<div class="step" onclick="showStep(${i})"><strong>${s[0]}</strong>${s[1]}</div>`).join('');
+}
+function showStep(i){
+  document.querySelectorAll('.step').forEach((e,idx)=>e.classList.toggle('active',idx===i));
+  document.getElementById('stepTip').innerHTML = `<strong>${DATA.steps[i][0]} tip:</strong> ${DATA.steps[i][2]}`;
+}
+function renderWarmup(){
+  const choices = `<option value="">Choose...</option><option value="projection">Projection π</option><option value="selection">Selection σ</option><option value="intersection">Intersection ∩</option><option value="join">Join ⋈</option><option value="difference">Difference −</option><option value="union">Union ∪</option><option value="outerjoin">Outer join ⟕ / ⟖</option>`;
+  document.getElementById('warmupRows').innerHTML = DATA.warmup.map((w,i)=>`<div class="match-row"><strong>${i+1}</strong><span>${w.task}</span><select id="warm_${i}">${choices}</select></div>`).join('');
+}
+function renderDB(){
+  document.getElementById('dbTables').innerHTML = Object.entries(DATA.tables).map(([name,t])=>`<div class="dbbox"><h4>${name}</h4>${tableHTML(t.cols,t.rows)}</div>`).join('');
+}
+function renderExercise1(){
+  document.getElementById('exercise1List').innerHTML = DATA.ex1.map(q=>`
+    <div class="exercise" id="ex1_${q.id}">
+      <h3><span>Exercise 1(${q.id})</span><span class="pill">Output table question</span></h3>
+      <div class="expr">${escapeHtml(q.expr)}</div>
+      <div class="three">
+        <label>Relation(s) used<textarea id="ex1_${q.id}_rel" placeholder="e.g., Staff / Branch + Staff"></textarea></label>
+        <label>Operation(s) used<textarea id="ex1_${q.id}_op" placeholder="e.g., projection, selection, join"></textarea></label>
+        <label>Condition(s), if any<textarea id="ex1_${q.id}_cond" placeholder="e.g., position = Manager"></textarea></label>
+      </div>
+      <div class="two">
+        <label>Output column(s)<textarea id="ex1_${q.id}_cols" placeholder="Write final column heading(s)"></textarea></label>
+        <label>Output row(s)<textarea id="ex1_${q.id}_rows" placeholder="Write final rows as a small relation/table"></textarea></label>
+      </div>
+      <label>Working notes<textarea id="ex1_${q.id}_notes" placeholder="Show at least one line of working"></textarea></label>
+      <div class="toolbar">
+        <button class="btn green" onclick="checkEx1('${q.id}')">Check Answer</button>
+        <button class="btn" onclick="toggleBox('ex1_${q.id}_hint')">View Hint</button>
+        <button class="btn" onclick="toggleBox('ex1_${q.id}_solution')">View Solution</button>
+      </div>
+      <div id="ex1_${q.id}_feedback" class="feedback"></div>
+      <div id="ex1_${q.id}_hint" class="hiddenBox"><strong>Hint:</strong> ${q.hint}</div>
+      <div id="ex1_${q.id}_solution" class="hiddenBox"><strong>Suggested answer:</strong> ${escapeHtml(q.solution)}</div>
+    </div>`).join('');
+}
+function renderExercise2(){
+  document.getElementById('exercise2List').innerHTML = DATA.ex2.map(q=>`
+    <div class="exercise" id="ex2_${q.id}">
+      <h3><span>Exercise 2(${q.id})</span><span class="pill">Expression writing question</span></h3>
+      <p><strong>Query requirement:</strong> ${q.task}</p>
+      <div class="three">
+        <label>Final column(s) to project<textarea id="ex2_${q.id}_proj" placeholder="e.g., aName, aCountry"></textarea></label>
+        <label>Relation(s) needed<textarea id="ex2_${q.id}_rels" placeholder="e.g., ARTIST, EXHIBITION"></textarea></label>
+        <label>Selection condition(s), if any<textarea id="ex2_${q.id}_cond" placeholder="e.g., aCountry = 'Italy'"></textarea></label>
+      </div>
+      <label>Final relational algebra expression<textarea id="ex2_${q.id}_expr" placeholder="Write the complete expression using π, σ, ⋈, etc."></textarea></label>
+      <label>Working notes<textarea id="ex2_${q.id}_notes" placeholder="Explain why these relations/operators are needed"></textarea></label>
+      <div class="toolbar">
+        <button class="btn green" onclick="checkEx2('${q.id}')">Check Expression</button>
+        <button class="btn" onclick="toggleBox('ex2_${q.id}_hint')">View Hint</button>
+        <button class="btn" onclick="toggleBox('ex2_${q.id}_solution')">View Solution</button>
+      </div>
+      <div id="ex2_${q.id}_feedback" class="feedback"></div>
+      <div id="ex2_${q.id}_hint" class="hiddenBox"><strong>Hint:</strong> ${q.hint}</div>
+      <div id="ex2_${q.id}_solution" class="hiddenBox"><strong>Suggested answer:</strong> ${escapeHtml(q.solution)}</div>
+    </div>`).join('');
+}
+function checkMini(){
+  const combined = ['mini_relation','mini_condition','mini_projection','mini_output'].map(id=>document.getElementById(id).value).join(' ');
+  if(containsAll(combined,['Staff','Manager','salary','fName','John','Susan'])){ completed.add('mini'); saveCompleted(); setFeedback('miniFeedback','good','Good. You correctly worked from Staff, applied the selection, then projected fName.'); }
+  else setFeedback('miniFeedback','bad','Not complete yet. Your answer should mention Staff, the Manager/salary condition, fName projection, and final names John and Susan.');
+}
+function checkWarmup(){
+  let correct=0, msgs=[];
+  DATA.warmup.forEach((w,i)=>{ const val=document.getElementById('warm_'+i).value; if(val===w.ans){correct++; completed.add('warm_'+i);} else msgs.push(`No. ${i+1}: expected ${w.solution}.`); });
+  saveCompleted();
+  if(correct===DATA.warmup.length) setFeedback('warmupFeedback','good',`Excellent. ${correct}/${DATA.warmup.length} correct.`);
+  else setFeedback('warmupFeedback','bad',`${correct}/${DATA.warmup.length} correct.<br>${msgs.join('<br>')}`);
+}
+function showWarmupAnswers(){
+  DATA.warmup.forEach((w,i)=>{ document.getElementById('warm_'+i).value=w.ans; autosaveElement(document.getElementById('warm_'+i)); });
+  setFeedback('warmupFeedback','info',DATA.warmup.map((w,i)=>`No. ${i+1}: ${w.solution}`).join('<br>'));
+}
+function checkPreQuestions(){
+  const all=['pre_q1','pre_q2','pre_q3','pre_q4'].map(id=>document.getElementById(id).value).join(' ');
+  let score=0;
+  if(containsAll(document.getElementById('pre_q1').value,['5'])) score++;
+  if(containsAll(document.getElementById('pre_q2').value,['John','Susan'])) score++;
+  if(containsAll(document.getElementById('pre_q3').value,['PG4'])) score++;
+  if(containsAll(document.getElementById('pre_q4').value,['B005','B002'])) score++;
+  if(score===4){ completed.add('pre'); saveCompleted(); setFeedback('preFeedback','good','Correct: Branch has 5 rows; Managers are John and Susan; PG4 has blank staffNo; London branches are B005 and B002.'); }
+  else setFeedback('preFeedback','bad',`You got ${score}/4. Review the database tables. Answers: 5 rows; John and Susan; PG4; B005 and B002.`);
+}
+function checkEx1(id){
+  const q=DATA.ex1.find(x=>x.id===id);
+  const text = ['rel','op','cond','cols','rows','notes'].map(s=>document.getElementById(`ex1_${id}_${s}`).value).join(' ');
+  const ok = containsAll(text,q.tokens) && containsNone(text,q.banned||[]);
+  if(ok){ completed.add('ex1_'+id); saveCompleted(); setFeedback(`ex1_${id}_feedback`,'good','Good. Your answer contains the key expected output values. Check formatting: final output should be a relation/table with column headings.'); }
+  else{
+    let msg='Not complete yet. Your answer is missing some expected key values, or includes values that should not be in the result.';
+    if(q.banned) msg += ' Re-check whether some rows should be removed by difference/selection.';
+    setFeedback(`ex1_${id}_feedback`,'bad',msg + '<br><span class="mini">Use Hint first. Use Solution only after trying.</span>');
+  }
+}
+function checkEx2(id){
+  const q=DATA.ex2.find(x=>x.id===id);
+  const text = ['proj','rels','cond','expr','notes'].map(s=>document.getElementById(`ex2_${id}_${s}`).value).join(' ');
+  const ok = containsAll(text,q.tokens);
+  if(ok){ completed.add('ex2_'+id); saveCompleted(); setFeedback(`ex2_${id}_feedback`,'good','Good. Your expression includes the required operators, attributes, relations, and conditions. Equivalent join order is acceptable.'); }
+  else setFeedback(`ex2_${id}_feedback`,'bad','Not complete yet. Check that your expression includes the needed projection attributes, selection condition, relation names, and joins.');
+}
+function wireAutosave(){
+  document.querySelectorAll('input, textarea, select').forEach(el=>{
+    el.addEventListener('input',()=>autosaveElement(el));
+    el.addEventListener('change',()=>autosaveElement(el));
+  });
+}
+function autosaveElement(el){ if(el.id) localStorage.setItem(STORAGE_PREFIX+el.id, el.value); }
+function restoreInputs(){
+  document.querySelectorAll('input, textarea, select').forEach(el=>{ if(el.id && localStorage.getItem(STORAGE_PREFIX+el.id)!==null) el.value = localStorage.getItem(STORAGE_PREFIX+el.id); });
+}
+function updateProgress(){
+  const total = 1 + DATA.warmup.length + 1 + DATA.ex1.length + DATA.ex2.length;
+  const done = completed.size;
+  const pct = Math.min(100, Math.round(done/total*100));
+  const fill = document.getElementById('progressFill'); if(fill) fill.style.width = pct+'%';
+  const txt = document.getElementById('progressText'); if(txt) txt.textContent = `${done}/${total} activities checked or completed (${pct}%).`;
+}
+function collectAnswers(){
+  const lines=[];
+  lines.push('LAB #6 INTERACTIVE TUTORIAL: RELATIONAL ALGEBRA');
+  lines.push('Student Name: '+(document.getElementById('studentName').value||''));
+  lines.push('Student ID: '+(document.getElementById('studentId').value||''));
+  lines.push('Lab Group: '+(document.getElementById('labGroup').value||''));
+  lines.push('Date: '+(document.getElementById('labDate').value||''));
+  lines.push('Tutor/Lecturer: '+(document.getElementById('tutor').value||''));
+  lines.push('Submission Status: '+(document.getElementById('status').value||''));
+  lines.push('\nPART A: WARM-UP');
+  DATA.warmup.forEach((w,i)=>lines.push(`${i+1}. ${w.task}\nAnswer: ${document.getElementById('warm_'+i).value}`));
+  lines.push('\nPART B: EXERCISE 1 PROPERTY DATABASE OUTPUTS');
+  DATA.ex1.forEach(q=>{
+    lines.push(`\nExercise 1(${q.id}) ${q.expr}`);
+    ['rel','op','cond','cols','rows','notes'].forEach(s=>lines.push(`${s}: ${document.getElementById(`ex1_${q.id}_${s}`).value}`));
+  });
+  lines.push('\nPART C: EXERCISE 2 ART EXHIBITION EXPRESSIONS');
+  DATA.ex2.forEach(q=>{
+    lines.push(`\nExercise 2(${q.id}) ${q.task}`);
+    ['proj','rels','cond','expr','notes'].forEach(s=>lines.push(`${s}: ${document.getElementById(`ex2_${q.id}_${s}`).value}`));
+  });
+  return lines.join('\n');
+}
+function exportAnswers(){
+  const blob = new Blob([collectAnswers()], {type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');
+  const name=(document.getElementById('studentId').value||'student').replace(/[^a-z0-9_-]/gi,'_');
+  a.href=URL.createObjectURL(blob); a.download=`Lab6_Relational_Algebra_${name}.txt`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href);
+}
+function clearSaved(){
+  if(!confirm('Clear all saved answers for this lab in this browser?')) return;
+  Object.keys(localStorage).filter(k=>k.startsWith(STORAGE_PREFIX)).forEach(k=>localStorage.removeItem(k));
+  location.reload();
+}
+window.addEventListener('DOMContentLoaded', init);
+</script>
+
+<!-- Added for GitHub Pages course portal -->
+<style>
+  .course-portal-actions{position:fixed;left:18px;bottom:18px;z-index:99999;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-family:Arial,Helvetica,sans-serif}
+  .course-portal-actions a{text-decoration:none;background:#0f5b8f;color:#fff;border-radius:999px;padding:9px 13px;font-weight:700;font-size:13px;box-shadow:0 5px 18px rgba(15,23,42,.22)}
+  .course-portal-actions a.secondary{background:#0f766e}
+  @media print{.course-portal-actions{display:none!important}}
+</style>
+<div class="course-portal-actions" aria-label="Course portal actions">
+  <a href="../index.html" title="Back to all labs">All Labs</a>
+  <a class="secondary" href="../submit.html?lab=Lab%206" title="Submit result for Lab 6: Query Modeling Using Relational Algebra">Submit Result</a>
+</div>
+
+</body>
+</html>

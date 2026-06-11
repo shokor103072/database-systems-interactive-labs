@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TEB1143 Database Systems Interactive Labs</title>
+<style>
+:root { --bg:#f5f7fb; --card:#fff; --ink:#172033; --muted:#64748b; --brand:#123b5d; --brand2:#0e7490; --line:#d8e2ee; --soft:#e7f5fb; --shadow:0 12px 28px rgba(15,23,42,.10); }
+*{box-sizing:border-box} body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5} header{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;padding:36px 18px} .wrap{max-width:1180px;margin:0 auto} h1{margin:0 0 8px;font-size:clamp(28px,4vw,46px)} .subtitle{max-width:850px;opacity:.94;margin:0;font-size:17px} main{padding:24px 18px 70px} .notice{background:#fff;border:1px solid var(--line);border-left:6px solid var(--brand2);border-radius:16px;padding:18px;margin:20px 0;box-shadow:var(--shadow)} .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px} .lab-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;min-height:250px} .lab-num{display:inline-block;background:var(--soft);color:var(--brand);border:1px solid #b9d8e7;border-radius:999px;padding:5px 10px;font-weight:800;font-size:13px;align-self:flex-start} h2{color:var(--brand);margin:28px 0 12px} h3{margin:13px 0 4px;color:#1e4e79} p{margin:8px 0} .topic{color:var(--brand2);font-weight:800;font-size:14px} .actions{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;padding-top:12px} a{text-decoration:none;color:var(--brand);font-weight:800} .actions a,.top-actions a{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 12px;font-size:14px} .actions a.primary,.top-actions a.primary{background:var(--brand);color:#fff;border-color:var(--brand)} .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px} .step{background:#fbfdff;border:1px solid var(--line);border-radius:14px;padding:14px} code{background:#eef4f8;padding:2px 5px;border-radius:6px} footer{text-align:center;color:var(--muted);font-size:13px;padding:28px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>TEB1143 Database Systems Interactive Labs</h1>
+  <p class="subtitle">A GitHub Pages course portal for learn-by-doing database labs. Students open one lab each week, complete the interactive activities, export their result, and submit it through the class submission link.</p>
+  <div class="top-actions" style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap">
+    <a class="primary" href="#labs">Open labs</a>
+    <a href="submit.html">Submit result</a>
+  </div>
+</div></header>
+<main class="wrap">
+  <section class="notice">
+    <h2 style="margin-top:0">Student workflow</h2>
+    <div class="steps">
+      <div class="step"><strong>1. Open the assigned lab</strong><br>Use the card below for the current lab.</div>
+      <div class="step"><strong>2. Learn by doing</strong><br>Read, attempt, check, improve, and complete the assignment section.</div>
+      <div class="step"><strong>3. Export result</strong><br>Use <code>Export Answers</code>, <code>Generate Submission</code>, or <code>Print / Save PDF</code> inside the lab.</div>
+      <div class="step"><strong>4. Submit online</strong><br>Open <code>Submit result</code> and upload/paste the exported result into the class form.</div>
+    </div>
+  </section>
+  <h2 id="labs">Available labs</h2>
+  <div class="grid">
+
+        <article class="lab-card">
+          <div class="lab-num">Lab 1</div>
+          <h3>Conceptual ER Modeling using ER Diagram</h3>
+          <p class="topic">ERD / conceptual database design</p>
+          <p>Students identify entities, relationships, attributes, keys, cardinality, and produce a conceptual ERD output.</p>
+          <div class="actions">
+            <a class="primary" href="labs/lab01-conceptual-erd.html">Open lab</a>
+            <a href="submit.html?lab=Lab%201">Submit result</a>
+          </div>
+        </article>
+
+        <article class="lab-card">
+          <div class="lab-num">Lab 3</div>
+          <h3>Conceptual ERD to Logical Model</h3>
+          <p class="topic">ERD mapping to relational schema</p>
+          <p>Students transform ERD structures into relation schemas with PK/FK notation and mapping rules.</p>
+          <div class="actions">
+            <a class="primary" href="labs/lab03-erd-to-logical-model.html">Open lab</a>
+            <a href="submit.html?lab=Lab%203">Submit result</a>
+          </div>
+        </article>
+
+        <article class="lab-card">
+          <div class="lab-num">Lab 4</div>
+          <h3>Logical Model and Data Normalization</h3>
+          <p class="topic">1NF, 2NF, 3NF</p>
+          <p>Students practise relation schemas, functional dependencies, and normalization tasks.</p>
+          <div class="actions">
+            <a class="primary" href="labs/lab04-normalization.html">Open lab</a>
+            <a href="submit.html?lab=Lab%204">Submit result</a>
+          </div>
+        </article>
+
+        <article class="lab-card">
+          <div class="lab-num">Lab 6</div>
+          <h3>Query Modeling Using Relational Algebra</h3>
+          <p class="topic">Relational algebra</p>
+          <p>Students practise projection, selection, set operations, joins, and query expression writing.</p>
+          <div class="actions">
+            <a class="primary" href="labs/lab06-relational-algebra.html">Open lab</a>
+            <a href="submit.html?lab=Lab%206">Submit result</a>
+          </div>
+        </article>
+
+        <article class="lab-card">
+          <div class="lab-num">Lab 7</div>
+          <h3>SQL Data Definition Language</h3>
+          <p class="topic">CREATE, ALTER, DROP, constraints</p>
+          <p>Students write table definitions, constraints, alter/drop statements, and a complete DDL script.</p>
+          <div class="actions">
+            <a class="primary" href="labs/lab07-sql-ddl.html">Open lab</a>
+            <a href="submit.html?lab=Lab%207">Submit result</a>
+          </div>
+        </article>
+
+        <article class="lab-card">
+          <div class="lab-num">Lab 8</div>
+          <h3>SQL Data Manipulation Language</h3>
+          <p class="topic">INSERT, UPDATE, DELETE</p>
+          <p>Students practise data manipulation commands, safe order, foreign key handling, and export answers.</p>
+          <div class="actions">
+            <a class="primary" href="labs/lab08-sql-dml.html">Open lab</a>
+            <a href="submit.html?lab=Lab%208">Submit result</a>
+          </div>
+        </article>
+
+        <article class="lab-card">
+          <div class="lab-num">Lab 9</div>
+          <h3>SQL SELECT Statement – Single Table</h3>
+          <p class="topic">SELECT from one table</p>
+          <p>Students translate requests and relational algebra into single-table SELECT statements.</p>
+          <div class="actions">
+            <a class="primary" href="labs/lab09-select-single-table.html">Open lab</a>
+            <a href="submit.html?lab=Lab%209">Submit result</a>
+          </div>
+        </article>
+
+        <article class="lab-card">
+          <div class="lab-num">Lab 10</div>
+          <h3>SQL SELECT Statement – Multiple Tables</h3>
+          <p class="topic">JOIN, subqueries, set operations</p>
+          <p>Students practise join paths, multi-table SELECT, subqueries, set operations, and debugging.</p>
+          <div class="actions">
+            <a class="primary" href="labs/lab10-select-multiple-tables.html">Open lab</a>
+            <a href="submit.html?lab=Lab%2010">Submit result</a>
+          </div>
+        </article>
+  </div>
+</main>
+<footer>Prepared for GitHub Pages. Edit <code>submit.html</code> to add your Google Form / Microsoft Form link.</footer>
+</body>
+</html>
